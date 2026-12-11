@@ -1,0 +1,132 @@
+
+.dashboard-page {
+  width: 100%;
+}
+
+.hero-section {
+  min-height: 370px;
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  padding: 45px;
+  color: white;
+
+  background:
+    linear-gradient(90deg, rgba(15, 23, 42, 0.92), rgba(15, 23, 42, 0.35)),
+    url('https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1600&q=85');
+
+  background-size: cover;
+  background-position: center;
+}
+
+.hero-content {
+  max-width: 650px;
+}
+
+.welcome-label {
+  display: inline-block;
+  color: #bfdbfe;
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin-bottom: 18px;
+}
+
+.hero-content h1 {
+  font-size: 42px;
+  line-height: 1.2;
+  margin-bottom: 18px;
+}
+
+.hero-content p {
+  font-size: 17px;
+  line-height: 1.7;
+  color: #e2e8f0;
+  margin-bottom: 25px;
+}
+
+.hero-button {
+  display: inline-block;
+  background: #2563eb;
+  color: white;
+  padding: 13px 23px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+.hero-button:hover {
+  background: #1d4ed8;
+  transform: translateY(-2px);
+}
+
+.dashboard-heading {
+  margin: 32px 0 20px;
+}
+
+.dashboard-heading h2 {
+  font-size: 27px;
+  color: #1e293b;
+  margin-bottom: 8px;
+}
+
+.dashboard-heading p {
+  color: #64748b;
+  font-size: 16px;
+}
+
+.stats-container {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.stat-card {
+  background: white;
+  padding: 23px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+  transition: 0.3s;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+}
+
+.stat-icon {
+  font-size: 30px;
+  background: #eff6ff;
+  padding: 15px;
+  border-radius: 12px;
+}
+
+.stat-card h3 {
+  font-size: 17px;
+  color: #64748b;
+  margin-bottom: 9px;
+}
+
+.stat-card p {
+  font-size: 29px;
+  font-weight: bold;
+  color: #2563eb;
+}
+
+@media (max-width: 750px) {
+  .hero-section {
+    padding: 25px;
+  }
+
+  .hero-content h1 {
+    font-size: 30px;
+  }
+
+  .stats-container {
+    grid-template-columns: 1fr;
+  }
+}

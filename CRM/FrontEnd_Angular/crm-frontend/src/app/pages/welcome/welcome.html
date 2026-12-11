@@ -1,0 +1,31 @@
+
+<div class="welcome-container">
+
+  <div class="welcome-card">
+
+    <h1>Welcome to CRM</h1>
+
+    <p class="subtitle">
+      Your business relationship management starts here.
+    </p>
+
+    <label for="role">How would you like to continue?</label>
+
+    <select id="role" (change)="selectedRole = $any($event.target).value">
+      <option value="">Select your role</option>
+      <option value="lead">Lead</option>
+      <option value="customer">Customer</option>
+      <option value="admin">Admin</option>
+    </select>
+
+    <button (click)="continue()">
+      Continue →
+    </button>
+
+    <p class="footer-text">
+      Manage relationships. Build better connections.
+    </p>
+
+  </div>
+
+</div>

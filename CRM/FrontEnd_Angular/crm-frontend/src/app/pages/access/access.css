@@ -1,0 +1,78 @@
+
+.access-container {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f1f5f9;
+  padding: 20px;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+.access-card {
+  width: 100%;
+  max-width: 430px;
+  background: white;
+  padding: 35px;
+  border-radius: 15px;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.10);
+  box-sizing: border-box;
+}
+
+.access-card h1 {
+  color: #172554;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.access-card p {
+  color: #64748b;
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.access-card input,
+.access-card textarea {
+  width: 100%;
+  padding: 13px;
+  margin-bottom: 15px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 15px;
+  box-sizing: border-box;
+}
+
+.access-card textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+.access-card button {
+  width: 100%;
+  padding: 13px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-size: 16px;
+  cursor: pointer;
+}
+.success-message {
+  color: #15803d !important;
+  font-weight: 600;
+  margin-top: 15px;
+}
+
+.error-message {
+  color: #dc2626 !important;
+  font-weight: 600;
+  margin-top: 15px;
+}
+
+.access-card a {
+  color: #2563eb;
+  cursor: pointer;
+  text-decoration: none;
+}
