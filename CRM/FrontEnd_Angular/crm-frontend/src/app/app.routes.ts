@@ -12,12 +12,15 @@ import { Sales } from './pages/sales/sales';
 import { Support } from './pages/support/support';
 import { Reports } from './pages/reports/reports';
 
+import { Customer } from '../Customer/customer';
+
 export const routes: Routes = [
 
   { path: '', component: Welcome },
 
   { path: 'access/:role', component: Access },
 
+  // ADMIN ROUTES
   {
     path: 'admin',
     component: AdminLayout,
@@ -32,9 +35,12 @@ export const routes: Routes = [
     ]
   },
 
+  // CUSTOMER ROUTE
+  { path: 'Customer', component: Customer},
+
+  // EXISTING ROUTES
   { path: 'sales-dashboard', component: Sales },
   { path: 'support-dashboard', component: Support },
-  { path: 'customer-dashboard', component: Contacts },
   { path: 'lead-enquiry', component: Leads },
 
   { path: '**', redirectTo: '' }
