@@ -23,7 +23,7 @@ public class User {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private role role;
+    private Role role;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
@@ -66,11 +66,11 @@ public class User {
         this.password = password;
     }
 
-    public role getRole() {
+    public Role getRole() {
         return role;
     }
 
-    public void setRole(Role role1) {
+    public void setRole(Role role) {
         this.role = role;
     }
 

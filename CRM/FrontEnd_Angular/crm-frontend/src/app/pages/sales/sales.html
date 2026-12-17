@@ -1,1 +1,235 @@
-<h2>Sales Page</h2>
+
+<div class="sales-container">
+
+  <div class="page-header">
+    <div>
+      <h2>Sales Management</h2>
+      <p>Track deals, revenue and sales performance.</p>
+    </div>
+    <button class="add-btn" (click)="addDeal()">+ Add New Deal</button>
+  </div>
+
+  <!-- OVERVIEW CARDS -->
+  <div class="summary-grid">
+
+    <div class="summary-card revenue">
+      <h4>Total Revenue</h4>
+      <h2>{{ summary.totalRevenue | currency:'INR':'symbol':'1.0-0' }}</h2>
+      <span>From won deals</span>
+    </div>
+
+    <div class="summary-card">
+      <h4>Total Deals</h4>
+      <h2>{{ summary.totalDeals }}</h2>
+      <span>All deals</span>
+    </div>
+
+    <div class="summary-card">
+      <h4>Won Deals</h4>
+      <h2>{{ summary.wonDeals }}</h2>
+      <span>Successfully completed</span>
+    </div>
+
+    <div class="summary-card">
+      <h4>Open Deals</h4>
+      <h2>{{ summary.openDeals }}</h2>
+      <span>In progress</span>
+    </div>
+
+  </div>
+
+  <!-- REVENUE CHART -->
+  <div class="section-card">
+    <h3>Monthly Revenue</h3>
+    <p class="section-subtitle">Revenue from won deals this year</p>
+
+    <div class="chart-container">
+      <div class="chart-row" *ngFor="let item of summary.monthlyRevenue">
+        <span class="month-label">{{ item.month }}</span>
+
+        <div class="bar-background">
+          <div class="bar-fill"
+               [style.width.%]="summary.totalRevenue > 0
+                 ? (item.revenue / summary.totalRevenue) * 100 : 0">
+          </div>
+        </div>
+
+        <span class="bar-value">
+          {{ item.revenue | currency:'INR':'symbol':'1.0-0' }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SALES PIPELINE -->
+  <div class="section-card">
+    <h3>Sales Pipeline</h3>
+
+    <div class="pipeline-grid">
+
+      <div class="pipeline-item open"
+           (click)="filterByStatus('OPEN')">
+        <h2>{{ summary.openDeals }}</h2>
+        <span>Open Deals</span>
+      </div>
+
+      <div class="pipeline-item won"
+           (click)="filterByStatus('WON')">
+        <h2>{{ summary.wonDeals }}</h2>
+        <span>Won Deals</span>
+      </div>
+
+      <div class="pipeline-item lost"
+           (click)="filterByStatus('LOST')">
+        <h2>{{ summary.lostDeals }}</h2>
+        <span>Lost Deals</span>
+      </div>
+
+      <div class="pipeline-item all"
+           (click)="filterByStatus('ALL')">
+        <h2>{{ summary.totalDeals }}</h2>
+        <span>All Deals</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- DEALS TABLE -->
+  <div class="section-card">
+
+    <div class="table-header">
+      <div>
+        <h3>All Deals</h3>
+        <p class="section-subtitle">Manage your customer deals</p>
+      </div>
+
+      <button class="refresh-btn" (click)="refreshData()">Refresh</button>
+    </div>
+
+    <div class="filter-row">
+      <input
+        type="text"
+        placeholder="Search customer or email..."
+        [(ngModel)]="searchText">
+
+      <select [(ngModel)]="selectedStatus">
+        <option value="ALL">All Statuses</option>
+        <option value="OPEN">Open</option>
+        <option value="WON">Won</option>
+        <option value="LOST">Lost</option>
+      </select>
+    </div>
+
+    <p *ngIf="loading">Loading deals...</p>
+    <p *ngIf="errorMessage" class="error-message">{{ errorMessage }}</p>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Deal ID</th>
+            <th>Customer</th>
+            <th>Salesperson</th>
+            <th>Amount</th>
+            <th>Closing Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let deal of filteredDeals">
+            <td>#{{ deal.id }}</td>
+            <td>
+              <strong>{{ deal.customerName }}</strong>
+              <small>{{ deal.email }}</small>
+            </td>
+            <td>{{ deal.salespersonName || 'Unassigned' }}</td>
+            <td>{{ deal.amount | currency:'INR':'symbol':'1.0-0' }}</td>
+            <td>{{ deal.closingDate ? (deal.closingDate | date:'dd MMM yyyy') : '-' }}</td>
+            <td>
+              <span class="status-badge" [ngClass]="deal.status.toLowerCase()">
+                {{ deal.status }}
+              </span>
+            </td>
+            <td>
+              <button class="edit-btn" (click)="editDeal(deal)">Edit</button>
+              <button class="delete-btn" (click)="deleteDeal(deal.id)">Delete</button>
+            </td>
+          </tr>
+
+          <tr *ngIf="!loading && filteredDeals.length === 0">
+            <td colspan="7" class="empty-message">No deals found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- ADD / EDIT DEAL POPUP -->
+  <div class="modal-overlay" *ngIf="showForm">
+    <div class="deal-modal">
+
+      <div class="modal-header">
+        <h3>{{ isEditing ? 'Edit Deal' : 'Add New Deal' }}</h3>
+        <button class="close-btn" (click)="closeForm()">×</button>
+      </div>
+
+      <form (ngSubmit)="saveDeal()" #dealFormRef="ngForm">
+
+        <label>Customer *</label>
+        <select name="contactId"
+                [(ngModel)]="dealForm.contactId"
+                required>
+          <option [ngValue]="0" disabled>Select Customer</option>
+          <option *ngFor="let customer of customers"
+                  [ngValue]="customer.id">
+            {{ customer.customerName || customer.name }}
+          </option>
+        </select>
+
+        <label>Amount (₹) *</label>
+        <input type="number"
+               name="amount"
+               [(ngModel)]="dealForm.amount"
+               min="1"
+               required>
+
+        <label>Salesperson (Optional)</label>
+        <select name="salespersonId"
+                [(ngModel)]="dealForm.salespersonId">
+          <option [ngValue]="null">Unassigned</option>
+          <option *ngFor="let person of salespeople"
+                  [ngValue]="person.id">
+            {{ person.name }}
+          </option>
+        </select>
+
+        <label>Closing Date</label>
+        <input type="date"
+               name="closingDate"
+               [(ngModel)]="dealForm.closingDate">
+
+        <label>Status *</label>
+        <select name="status"
+                [(ngModel)]="dealForm.status"
+                required>
+          <option value="OPEN">Open</option>
+          <option value="WON">Won</option>
+          <option value="LOST">Lost</option>
+        </select>
+
+        <div class="modal-actions">
+          <button type="button" class="cancel-btn" (click)="closeForm()">Cancel</button>
+          <button type="submit" class="save-btn" [disabled]="dealFormRef.invalid">
+            {{ isEditing ? 'Update Deal' : 'Save Deal' }}
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+</div>

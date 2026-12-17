@@ -1,60 +1,79 @@
 
-import { Component } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { UserService } from '../../service/user.service';
 
 interface Lead {
   id: number;
-  name: string;
+  leadName: string;
   email: string;
   phone: string;
+  requirements: string;
+  quantity: number | null;
+  estimatedBudget: number | null;
+  expectedPurchaseDate: string;
   status: string;
 }
 
 @Component({
   selector: 'app-leads',
+  standalone: true,
   imports: [FormsModule],
   templateUrl: './leads.html',
   styleUrl: './leads.css',
 })
-export class Leads {
+export class Leads implements OnInit {
 
-  leads: Lead[] = [
-    {
-      id: 1,
-      name: 'Rahul Sharma',
-      email: 'rahul@gmail.com',
-      phone: '9876543210',
-      status: 'New'
-    },
-    {
-      id: 2,
-      name: 'Amit Patil',
-      email: 'amit@gmail.com',
-      phone: '9988776655',
-      status: 'Contacted'
-    },
-    {
-      id: 3,
-      name: 'Priya Joshi',
-      email: 'priya@gmail.com',
-      phone: '9123456789',
-      status: 'Qualified'
-    }
-  ];
+  leads: Lead[] = [];
+  loading = false;
+  errorMessage = '';
 
   showForm = false;
   editingId: number | null = null;
 
   newLead: Lead = this.emptyLead();
 
+  constructor(
+    private userService: UserService,
+    private cdr: ChangeDetectorRef
+  ) {}
+
+  ngOnInit() {
+    this.loadLeads();
+  }
+
   private emptyLead(): Lead {
     return {
       id: 0,
-      name: '',
+      leadName: '',
       email: '',
       phone: '',
-      status: 'New'
+      requirements: '',
+      quantity: null,
+      estimatedBudget: null,
+      expectedPurchaseDate: '',
+      status: 'NEW'
     };
+  }
+
+  loadLeads() {
+    this.loading = true;
+    this.errorMessage = '';
+    this.cdr.detectChanges();
+
+    this.userService.getAdminLeads().subscribe({
+      next: (data) => {
+        this.leads = Array.isArray(data) ? data : [];
+        this.loading = false;
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Loading leads error:', error);
+        this.errorMessage = 'Unable to load leads. Please check the backend.';
+        this.loading = false;
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   addLead() {
@@ -71,41 +90,51 @@ export class Leads {
 
   saveLead() {
     if (
-      !this.newLead.name.trim() ||
+      !this.newLead.leadName.trim() ||
       !this.newLead.email.trim() ||
       !this.newLead.phone.trim()
     ) {
+      alert('Please fill in all required fields.');
       return;
     }
 
-    if (this.editingId !== null) {
-      const index = this.leads.findIndex(
-        lead => lead.id === this.editingId
-      );
+    const isEditing = this.editingId !== null;
 
-      if (index !== -1) {
-        this.leads[index] = { ...this.newLead };
+    const request = isEditing
+      ? this.userService.updateLead(this.editingId!, this.newLead)
+      : this.userService.addLead(this.newLead);
+
+    request.subscribe({
+      next: () => {
+        alert(isEditing
+          ? 'Lead updated successfully!'
+          : 'Lead added successfully!');
+
+        this.cancelForm();
+        this.loadLeads();
+      },
+      error: (error) => {
+        console.error('Save lead error:', error);
+        alert('Unable to save lead. Please check the backend.');
       }
-    } else {
-      const nextId = this.leads.length
-        ? Math.max(...this.leads.map(lead => lead.id)) + 1
-        : 1;
-
-      this.leads.push({
-        ...this.newLead,
-        id: nextId
-      });
-    }
-
-    this.cancelForm();
+    });
   }
 
   deleteLead(id: number) {
-    const confirmed = confirm('Are you sure you want to delete this lead?');
-
-    if (confirmed) {
-      this.leads = this.leads.filter(lead => lead.id !== id);
+    if (!confirm('Are you sure you want to delete this lead?')) {
+      return;
     }
+
+    this.userService.deleteLead(id).subscribe({
+      next: () => {
+        alert('Lead deleted successfully!');
+        this.loadLeads();
+      },
+      error: (error) => {
+        console.error('Delete lead error:', error);
+        alert('Unable to delete lead. Please check the backend.');
+      }
+    });
   }
 
   cancelForm() {

@@ -1,0 +1,25 @@
+
+<div class="admin-container">
+
+  <aside class="sidebar">
+
+    <h2>CRM Admin</h2>
+
+    <nav>
+      <a routerLink="/admin/dashboard" routerLinkActive="active">Dashboard</a>
+      <a routerLink="/admin/leads" routerLinkActive="active">Lead Enquiries</a>
+      <a routerLink="/admin/contacts" routerLinkActive="active">Customers</a>
+      <a routerLink="/admin/sales" routerLinkActive="active">Sales</a>
+      <a routerLink="/admin/support" routerLinkActive="active">Support</a>
+      <a routerLink="/admin/reports" routerLinkActive="active">Reports</a>
+    </nav>
+
+    <a routerLink="/" class="logout">Logout</a>
+
+  </aside>
+
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+
+</div>

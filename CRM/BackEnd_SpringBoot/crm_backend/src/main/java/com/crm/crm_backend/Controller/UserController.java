@@ -45,6 +45,56 @@ public class UserController {
         }
     }
 
+    // Lead Registration
+    @PostMapping("/register-lead")
+    public ResponseEntity<?> registerLead(@RequestBody Map<String, String> data) {
+
+        try {
+            User user = userService.registerLead(
+                    data.get("name"),
+                    data.get("email"),
+                    data.get("password")
+            );
+
+            return ResponseEntity.ok(Map.of(
+                    "message", "Lead registration successful!",
+                    "name", user.getName(),
+                    "email", user.getEmail(),
+                    "role", user.getRole().name()
+            ));
+
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(
+                    Map.of("message", e.getMessage())
+            );
+        }
+    }
+    // Admin Registration
+    @PostMapping("/register-admin")
+    public ResponseEntity<?> registerAdmin(
+            @RequestBody Map<String, String> data) {
+
+        try {
+            User user = userService.registerAdmin(
+                    data.get("name"),
+                    data.get("email"),
+                    data.get("password"),
+                    data.get("ownerCode")
+            );
+
+            return ResponseEntity.ok(Map.of(
+                    "message", "Admin registration successful! Please login.",
+                    "name", user.getName(),
+                    "email", user.getEmail(),
+                    "role", user.getRole().name()
+            ));
+
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(
+                    Map.of("message", e.getMessage())
+            );
+        }
+    }
     // User Login
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> data) {
