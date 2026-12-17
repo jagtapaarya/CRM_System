@@ -14,7 +14,6 @@ import { UserService } from '../../service/user.service';
 export class Support implements OnInit {
 
   tickets: any[] = [];
-  customers: any[] = [];
 
   loading = false;
   errorMessage = '';
@@ -24,7 +23,6 @@ export class Support implements OnInit {
   selectedPriority = 'ALL';
 
   showForm = false;
-  isEditing = false;
   editingId: number | null = null;
 
   summary: any = {
@@ -35,7 +33,6 @@ export class Support implements OnInit {
   };
 
   ticketForm: any = {
-    customerId: '',
     subject: '',
     description: '',
     priority: 'MEDIUM',
@@ -46,12 +43,12 @@ export class Support implements OnInit {
 
   ngOnInit(): void {
     this.loadTickets();
-    this.loadCustomers();
     this.loadSummary();
   }
 
   loadTickets(): void {
     this.loading = true;
+    this.errorMessage = '';
 
     this.userService.getSupportTickets().subscribe({
       next: (data) => {
@@ -66,21 +63,10 @@ export class Support implements OnInit {
     });
   }
 
-  loadCustomers(): void {
-    this.userService.getContacts().subscribe({
-      next: (data) => {
-        this.customers = data || [];
-      },
-      error: (error) => {
-        console.error('Unable to load customers:', error);
-      }
-    });
-  }
-
   loadSummary(): void {
     this.userService.getSupportSummary().subscribe({
       next: (data) => {
-        this.summary = data;
+        this.summary = data || this.summary;
       },
       error: (error) => {
         console.error('Unable to load support summary:', error);
@@ -90,6 +76,7 @@ export class Support implements OnInit {
 
   get filteredTickets(): any[] {
     return this.tickets.filter(ticket => {
+
       const search = this.searchText.toLowerCase();
 
       const matchesSearch =
@@ -113,63 +100,53 @@ export class Support implements OnInit {
     this.selectedStatus = status;
   }
 
-  openAddForm(): void {
-    this.isEditing = false;
-    this.editingId = null;
-
-    this.ticketForm = {
-      customerId: '',
-      subject: '',
-      description: '',
-      priority: 'MEDIUM',
-      status: 'OPEN'
-    };
-
-    this.showForm = true;
-  }
-
   editTicket(ticket: any): void {
-    this.isEditing = true;
     this.editingId = ticket.id;
 
     this.ticketForm = {
-      customerId: ticket.customerId,
-      subject: ticket.subject,
-      description: ticket.description,
-      priority: ticket.priority,
-      status: ticket.status
+      subject: ticket.subject || '',
+      description: ticket.description || '',
+      priority: ticket.priority || 'MEDIUM',
+      status: ticket.status || 'OPEN'
     };
 
     this.showForm = true;
   }
 
   saveTicket(): void {
-    if (
-      !this.ticketForm.customerId ||
-      !this.ticketForm.subject.trim()
-    ) {
-      alert('Please select a customer and enter a subject.');
+
+    if (this.editingId === null) {
       return;
     }
 
-    const request = this.isEditing && this.editingId !== null
-      ? this.userService.updateSupportTicket(
-          this.editingId, this.ticketForm)
-      : this.userService.addSupportTicket(this.ticketForm);
+    if (!this.ticketForm.priority || !this.ticketForm.status) {
+      alert('Please select priority and status.');
+      return;
+    }
 
-    request.subscribe({
+    const updateData = {
+      priority: this.ticketForm.priority,
+      status: this.ticketForm.status
+    };
+
+    this.userService.updateSupportTicket(
+      this.editingId,
+      updateData
+    ).subscribe({
       next: () => {
+        alert('Support ticket updated successfully.');
         this.closeForm();
         this.refreshData();
       },
       error: (error) => {
-        console.error(error);
-        alert('Unable to save support ticket. Please try again.');
+        console.error('Ticket update error:', error);
+        alert('Unable to update support ticket. Please try again.');
       }
     });
   }
 
   deleteTicket(id: number): void {
+
     if (!confirm('Are you sure you want to delete this ticket?')) {
       return;
     }
@@ -192,6 +169,7 @@ export class Support implements OnInit {
 
   closeForm(): void {
     this.showForm = false;
+    this.editingId = null;
   }
 
 }

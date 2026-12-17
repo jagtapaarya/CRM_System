@@ -3,9 +3,12 @@ package com.crm.crm_backend.Controller;
 
 import com.crm.crm_backend.Entity.Contact;
 import com.crm.crm_backend.Entity.Lead;
+import com.crm.crm_backend.Entity.User;
+import com.crm.crm_backend.Entity.Role;
 
 import com.crm.crm_backend.Repository.ContactRepository;
 import com.crm.crm_backend.Repository.LeadRepository;
+import com.crm.crm_backend.Repository.UserRepository;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,16 +24,19 @@ public class ContactController {
 
     private final ContactRepository contactRepository;
     private final LeadRepository leadRepository;
+    private final UserRepository userRepository;
 
     public ContactController(
             ContactRepository contactRepository,
-            LeadRepository leadRepository) {
+            LeadRepository leadRepository,
+            UserRepository userRepository) {
 
         this.contactRepository = contactRepository;
         this.leadRepository = leadRepository;
+        this.userRepository = userRepository;
     }
 
-    // Get all customers from contacts table
+    // Get all customers
     @GetMapping
     @Transactional
     public List<Map<String, Object>> getAllContacts() {
@@ -56,6 +62,14 @@ public class ContactController {
                     contact.isActivityStatusManuallySet());
             data.put("lastActivityAt", contact.getLastActivityAt());
             data.put("source", "CONTACT");
+
+            // Enquiry information
+            data.put("requirementType", contact.getRequirementType());
+            data.put("productServiceName", contact.getProductServiceName());
+            data.put("requirements", contact.getRequirements());
+            data.put("quantity", contact.getQuantity());
+            data.put("estimatedBudget", contact.getEstimatedBudget());
+            data.put("expectedPurchaseDate", contact.getExpectedPurchaseDate());
 
             result.add(data);
         }
@@ -102,16 +116,23 @@ public class ContactController {
 
         Contact contact = contactRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Customer not found!"));
+                        new RuntimeException("Customer not found!")
+                );
 
-        contact.setCustomerName((String) data.get("customerName"));
-        contact.setEmail((String) data.get("email"));
-        contact.setPhone((String) data.get("phone"));
-        contact.setCompany((String) data.get("company"));
+        if (data.containsKey("customerName"))
+            contact.setCustomerName((String) data.get("customerName"));
 
-        if (data.get("category") != null) {
+        if (data.containsKey("email"))
+            contact.setEmail((String) data.get("email"));
+
+        if (data.containsKey("phone"))
+            contact.setPhone((String) data.get("phone"));
+
+        if (data.containsKey("company"))
+            contact.setCompany((String) data.get("company"));
+
+        if (data.get("category") != null)
             contact.setCategory(data.get("category").toString());
-        }
 
         if (data.get("activityStatus") != null) {
             contact.setActivityStatus(data.get("activityStatus").toString());
@@ -133,7 +154,14 @@ public class ContactController {
 
         Lead lead = leadRepository.findById(leadId)
                 .orElseThrow(() ->
-                        new RuntimeException("Lead not found!"));
+                        new RuntimeException("Lead not found!")
+                );
+
+        if ("CONVERTED".equalsIgnoreCase(lead.getStatus())) {
+            return ResponseEntity.badRequest().body(
+                    Map.of("message", "This lead is already converted!")
+            );
+        }
 
         if (!"QUALIFIED".equalsIgnoreCase(lead.getStatus())) {
             return ResponseEntity.badRequest().body(
@@ -142,20 +170,49 @@ public class ContactController {
             );
         }
 
-        if (lead.getEmail() != null &&
-                !lead.getEmail().isBlank() &&
-                contactRepository.existsByEmail(lead.getEmail())) {
+        if (lead.getEmail() != null && !lead.getEmail().isBlank()
+                && contactRepository.existsByEmail(lead.getEmail())) {
 
             return ResponseEntity.badRequest().body(
-                    Map.of("message", "Customer already exists!")
+                    Map.of("message", "Customer with this email already exists!")
             );
         }
 
+        // Find the existing lead login account
+        Optional<User> optionalUser =
+                userRepository.findByEmail(lead.getEmail());
+
+        if (optionalUser.isPresent()) {
+
+            User user = optionalUser.get();
+
+            if (user.getRole() != Role.LEAD) {
+                return ResponseEntity.badRequest().body(
+                        Map.of("message",
+                                "This email is not registered as a lead account!")
+                );
+            }
+
+            // Preserve password and other account details
+            user.setRole(Role.CUSTOMER);
+            userRepository.save(user);
+        }
+
+        // Create customer contact
         Contact contact = new Contact();
 
         contact.setCustomerName(lead.getLeadName());
         contact.setEmail(lead.getEmail());
         contact.setPhone(lead.getPhone());
+        contact.setCompany(lead.getCompany());
+
+        contact.setRequirementType(lead.getRequirementType());
+        contact.setProductServiceName(lead.getProductServiceName());
+        contact.setRequirements(lead.getRequirements());
+        contact.setQuantity(lead.getQuantity());
+        contact.setEstimatedBudget(lead.getEstimatedBudget());
+        contact.setExpectedPurchaseDate(lead.getExpectedPurchaseDate());
+
         contact.setCategory("NEW");
         contact.setActivityStatus("ACTIVE");
         contact.setActivityStatusManuallySet(false);
@@ -164,15 +221,16 @@ public class ContactController {
 
         Contact savedContact = contactRepository.save(contact);
 
+        // Preserve original lead record
         lead.setStatus("CONVERTED");
         leadRepository.save(lead);
 
-        return ResponseEntity.ok(
-                Map.of(
-                        "message", "Lead converted successfully!",
-                        "customerId", savedContact.getId()
-                )
-        );
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("message", "Lead converted successfully!");
+        response.put("customerId", savedContact.getId());
+        response.put("leadId", lead.getId());
+
+        return ResponseEntity.ok(response);
     }
 
     // Delete customer

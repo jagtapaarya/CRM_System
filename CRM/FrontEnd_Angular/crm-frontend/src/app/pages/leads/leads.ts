@@ -38,7 +38,7 @@ export class Leads implements OnInit {
     private cdr: ChangeDetectorRef
   ) {}
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.loadLeads();
   }
 
@@ -56,18 +56,24 @@ export class Leads implements OnInit {
     };
   }
 
-  loadLeads() {
+  // Load leads and hide converted leads
+  loadLeads(): void {
     this.loading = true;
     this.errorMessage = '';
     this.cdr.detectChanges();
 
     this.userService.getAdminLeads().subscribe({
-      next: (data) => {
-        this.leads = Array.isArray(data) ? data : [];
+      next: (data: Lead[]) => {
+
+        this.leads = Array.isArray(data)
+          ? data.filter(lead => lead.status !== 'CONVERTED')
+          : [];
+
         this.loading = false;
         this.cdr.detectChanges();
       },
-      error: (error) => {
+
+      error: (error: any) => {
         console.error('Loading leads error:', error);
         this.errorMessage = 'Unable to load leads. Please check the backend.';
         this.loading = false;
@@ -76,19 +82,22 @@ export class Leads implements OnInit {
     });
   }
 
-  addLead() {
+  // Add new lead
+  addLead(): void {
     this.editingId = null;
     this.newLead = this.emptyLead();
     this.showForm = true;
   }
 
-  editLead(lead: Lead) {
+  // Edit lead
+  editLead(lead: Lead): void {
     this.editingId = lead.id;
     this.newLead = { ...lead };
     this.showForm = true;
   }
 
-  saveLead() {
+  // Save lead
+  saveLead(): void {
     if (
       !this.newLead.leadName.trim() ||
       !this.newLead.email.trim() ||
@@ -113,14 +122,16 @@ export class Leads implements OnInit {
         this.cancelForm();
         this.loadLeads();
       },
-      error: (error) => {
+
+      error: (error: any) => {
         console.error('Save lead error:', error);
         alert('Unable to save lead. Please check the backend.');
       }
     });
   }
 
-  deleteLead(id: number) {
+  // Delete lead
+  deleteLead(id: number): void {
     if (!confirm('Are you sure you want to delete this lead?')) {
       return;
     }
@@ -130,14 +141,43 @@ export class Leads implements OnInit {
         alert('Lead deleted successfully!');
         this.loadLeads();
       },
-      error: (error) => {
+
+      error: (error: any) => {
         console.error('Delete lead error:', error);
         alert('Unable to delete lead. Please check the backend.');
       }
     });
   }
 
-  cancelForm() {
+  // Convert qualified lead into customer
+  convertLead(lead: Lead): void {
+    if (lead.status !== 'QUALIFIED') {
+      alert('Only qualified leads can be converted.');
+      return;
+    }
+
+    if (!confirm(`Convert ${lead.leadName} into a customer?`)) {
+      return;
+    }
+
+    this.userService.convertLeadToCustomer(lead.id).subscribe({
+      next: (response: any) => {
+        alert(response.message || 'Lead converted successfully!');
+        this.loadLeads();
+      },
+
+      error: (error: any) => {
+        console.error('Lead conversion error:', error);
+        alert(
+          error.error?.message ||
+          'Unable to convert lead. Please check the backend.'
+        );
+      }
+    });
+  }
+
+  // Cancel form
+  cancelForm(): void {
     this.showForm = false;
     this.editingId = null;
     this.newLead = this.emptyLead();

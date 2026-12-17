@@ -120,6 +120,13 @@ export class UserService {
     return this.http.put(`http://localhost:8080/api/support/${id}`, data);
   }
 
+    // Convert qualified lead into customer
+  convertLeadToCustomer(leadId: number): Observable<any> {
+    return this.http.post(
+      `http://localhost:8080/api/contacts/convert-lead/${leadId}`,
+      {}
+    );
+  }
   deleteSupportTicket(id: number): Observable<any> {
     return this.http.delete(`http://localhost:8080/api/support/${id}`);
   }

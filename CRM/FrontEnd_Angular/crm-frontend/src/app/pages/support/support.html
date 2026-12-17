@@ -1,1 +1,222 @@
-<h2>Support Page</h2>
+
+<div class="support-page">
+
+  <div class="page-header">
+    <div>
+      <h2>Support Management</h2>
+      <p>Manage customer support tickets and requests.</p>
+    </div>
+  </div>
+
+  <!-- Overview Cards -->
+  <div class="summary-grid">
+
+    <div class="summary-card">
+      <h4>Total Tickets</h4>
+      <h2>{{ summary.totalTickets }}</h2>
+    </div>
+
+    <div class="summary-card">
+      <h4>Open Tickets</h4>
+      <h2>{{ summary.openTickets }}</h2>
+    </div>
+
+    <div class="summary-card">
+      <h4>In Progress</h4>
+      <h2>{{ summary.inProgressTickets }}</h2>
+    </div>
+
+    <div class="summary-card">
+      <h4>Resolved</h4>
+      <h2>{{ summary.resolvedTickets }}</h2>
+    </div>
+
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-section">
+
+    <input
+      type="text"
+      placeholder="Search customer or subject..."
+      [(ngModel)]="searchText">
+
+    <select [(ngModel)]="selectedStatus">
+      <option value="ALL">All Statuses</option>
+      <option value="OPEN">Open</option>
+      <option value="IN_PROGRESS">In Progress</option>
+      <option value="RESOLVED">Resolved</option>
+    </select>
+
+    <select [(ngModel)]="selectedPriority">
+      <option value="ALL">All Priorities</option>
+      <option value="HIGH">High</option>
+      <option value="MEDIUM">Medium</option>
+      <option value="LOW">Low</option>
+    </select>
+
+  </div>
+
+  <!-- Tickets Table -->
+  <div class="table-container">
+
+    <table>
+      <thead>
+        <tr>
+          <th>Ticket ID</th>
+          <th>Customer</th>
+          <th>Subject</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Created Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <tr *ngIf="loading">
+          <td colspan="7" class="empty-message">
+            Loading tickets...
+          </td>
+        </tr>
+
+        <tr *ngIf="!loading && errorMessage">
+          <td colspan="7" class="empty-message">
+            {{ errorMessage }}
+          </td>
+        </tr>
+
+        <tr *ngFor="let ticket of filteredTickets">
+
+          <td>#{{ ticket.id }}</td>
+
+          <td>
+            <strong>{{ ticket.customerName }}</strong>
+            <small>{{ ticket.email }}</small>
+          </td>
+
+          <td>{{ ticket.subject }}</td>
+
+          <td>
+            <span class="priority-badge"
+              [ngClass]="ticket.priority?.toLowerCase()">
+              {{ ticket.priority }}
+            </span>
+          </td>
+
+          <td>
+            <span class="status-badge"
+              [ngClass]="ticket.status?.toLowerCase()">
+              {{ ticket.status?.replace('_', ' ') }}
+            </span>
+          </td>
+
+          <td>
+            {{ ticket.createdAt ? (ticket.createdAt | date:'dd MMM yyyy') : '-' }}
+          </td>
+
+          <td class="action-buttons">
+            <button class="edit-btn"
+              (click)="editTicket(ticket)">
+              Update
+            </button>
+
+            <button class="delete-btn"
+              (click)="deleteTicket(ticket.id)">
+              Delete
+            </button>
+          </td>
+
+        </tr>
+
+        <tr *ngIf="!loading && !errorMessage && filteredTickets.length === 0">
+          <td colspan="7" class="empty-message">
+            No support tickets found.
+          </td>
+        </tr>
+
+      </tbody>
+    </table>
+
+  </div>
+
+  <!-- Edit Ticket Modal -->
+  <div class="modal-overlay" *ngIf="showForm">
+
+    <div class="ticket-modal">
+
+      <div class="modal-header">
+        <h3>Update Support Ticket</h3>
+
+        <button class="close-btn" (click)="closeForm()">
+          &times;
+        </button>
+      </div>
+
+      <form (ngSubmit)="saveTicket()">
+
+        <label>Subject</label>
+        <input
+          type="text"
+          name="subject"
+          [(ngModel)]="ticketForm.subject"
+          readonly>
+
+        <label>Description</label>
+        <textarea
+          name="description"
+          [(ngModel)]="ticketForm.description"
+          rows="3"
+          readonly>
+        </textarea>
+
+        <div class="form-row">
+
+          <div>
+            <label>Priority</label>
+            <select
+              name="priority"
+              [(ngModel)]="ticketForm.priority">
+
+              <option value="LOW">Low</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="HIGH">High</option>
+
+            </select>
+          </div>
+
+          <div>
+            <label>Status</label>
+            <select
+              name="status"
+              [(ngModel)]="ticketForm.status">
+
+              <option value="OPEN">Open</option>
+              <option value="IN_PROGRESS">In Progress</option>
+              <option value="RESOLVED">Resolved</option>
+
+            </select>
+          </div>
+
+        </div>
+
+        <div class="modal-actions">
+          <button type="button"
+            class="cancel-btn"
+            (click)="closeForm()">
+            Cancel
+          </button>
+
+          <button type="submit" class="save-btn">
+            Update Ticket
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</div>

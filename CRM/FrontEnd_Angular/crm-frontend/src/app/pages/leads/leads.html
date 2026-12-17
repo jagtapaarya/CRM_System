@@ -118,16 +118,30 @@
                 <td>{{ lead.quantity ?? '-' }}</td>
                 <td>{{ lead.estimatedBudget != null ? ('₹' + lead.estimatedBudget) : '-' }}</td>
                 <td>{{ lead.expectedPurchaseDate || '-' }}</td>
-                <td><span class="status">{{ lead.status }}</span></td>
+                <td>
+                  <span class="status">{{ lead.status }}</span>
+                </td>
 
                 <td class="operations">
-                  <button class="edit-button" (click)="editLead(lead)">Edit</button>
-                  <button class="delete-button" (click)="deleteLead(lead.id)">Delete</button>
+                  @if (lead.status === 'QUALIFIED') {
+                    <button class="edit-button" (click)="editLead(lead)">Edit</button>
+                    <button class="delete-button" (click)="deleteLead(lead.id)">Delete</button>
+                    <button class="convert-button" (click)="convertLead(lead)">
+                      Convert
+                    </button>
+                  } @else if (lead.status === 'CONVERTED') {
+                    <span class="status">Converted</span>
+                  } @else {
+                    <button class="edit-button" (click)="editLead(lead)">Edit</button>
+                    <button class="delete-button" (click)="deleteLead(lead.id)">Delete</button>
+                  }
                 </td>
               </tr>
             } @empty {
               <tr>
-                <td colspan="10" class="empty-message">No lead enquiries found.</td>
+                <td colspan="10" class="empty-message">
+                  No lead enquiries found.
+                </td>
               </tr>
             }
           </tbody>

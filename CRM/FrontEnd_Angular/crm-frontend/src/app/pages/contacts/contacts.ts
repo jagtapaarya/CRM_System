@@ -15,6 +15,15 @@ interface Contact {
   email: string;
   phone: string;
   company: string;
+
+  // Converted lead enquiry details
+  requirementType?: string;
+  productServiceName?: string;
+  requirements?: string;
+  quantity?: number | null;
+  estimatedBudget?: number | null;
+  expectedPurchaseDate?: string;
+
   category: string;
   activityStatus: string;
   activityStatusManuallySet: boolean;
@@ -48,6 +57,12 @@ export class Contacts implements OnInit {
     email: '',
     phone: '',
     company: '',
+    requirementType: '',
+    productServiceName: '',
+    requirements: '',
+    quantity: null,
+    estimatedBudget: null,
+    expectedPurchaseDate: '',
     category: 'NEW',
     activityStatus: 'ACTIVE',
     activityStatusManuallySet: false,
@@ -66,6 +81,7 @@ export class Contacts implements OnInit {
     this.loadContacts();
   }
 
+  // Load all customers including converted leads
   loadContacts(): void {
     this.loading = true;
     this.errorMessage = '';
@@ -78,7 +94,7 @@ export class Contacts implements OnInit {
 
         console.log('CUSTOMER API RESPONSE:', data);
 
-        this.contacts = [...(data || [])];
+        this.contacts = Array.isArray(data) ? [...data] : [];
 
         this.loading = false;
         this.errorMessage = '';
@@ -89,7 +105,7 @@ export class Contacts implements OnInit {
         this.cdr.detectChanges();
       },
 
-      error: (error) => {
+      error: (error: any) => {
 
         console.error('Error loading customers:', error);
 
@@ -101,6 +117,7 @@ export class Contacts implements OnInit {
     });
   }
 
+  // Search and filters
   get filteredContacts(): Contact[] {
     return this.contacts.filter(contact => {
 
@@ -110,7 +127,9 @@ export class Contacts implements OnInit {
         !search ||
         (contact.customerName || '').toLowerCase().includes(search) ||
         (contact.email || '').toLowerCase().includes(search) ||
-        (contact.phone || '').toLowerCase().includes(search);
+        (contact.phone || '').toLowerCase().includes(search) ||
+        (contact.productServiceName || '').toLowerCase().includes(search) ||
+        (contact.requirements || '').toLowerCase().includes(search);
 
       const matchesCategory =
         this.selectedCategory === 'ALL' ||
@@ -126,6 +145,7 @@ export class Contacts implements OnInit {
     });
   }
 
+  // Dashboard statistics
   get totalCustomers(): number {
     return this.contacts.length;
   }
@@ -148,12 +168,14 @@ export class Contacts implements OnInit {
     ).length;
   }
 
+  // Add customer
   addContact(): void {
     this.isEditing = false;
     this.contactForm = { ...this.emptyContact };
     this.showForm = true;
   }
 
+  // Edit customer
   editContact(contact: Contact): void {
     if (contact.source === 'REGISTERED') {
       return;
@@ -164,6 +186,7 @@ export class Contacts implements OnInit {
     this.showForm = true;
   }
 
+  // Save customer
   saveContact(): void {
 
     const request = this.isEditing
@@ -180,13 +203,14 @@ export class Contacts implements OnInit {
         this.loadContacts();
       },
 
-      error: (error) => {
+      error: (error: any) => {
         console.error('Error saving customer:', error);
         alert('Unable to save customer.');
       }
     });
   }
 
+  // Delete customer
   deleteContact(id: number): void {
 
     const contact = this.contacts.find(c => c.id === id);
@@ -203,13 +227,14 @@ export class Contacts implements OnInit {
 
       next: () => this.loadContacts(),
 
-      error: (error) => {
+      error: (error: any) => {
         console.error('Error deleting customer:', error);
         alert('Unable to delete customer.');
       }
     });
   }
 
+  // Cancel form
   cancelForm(): void {
     this.showForm = false;
   }

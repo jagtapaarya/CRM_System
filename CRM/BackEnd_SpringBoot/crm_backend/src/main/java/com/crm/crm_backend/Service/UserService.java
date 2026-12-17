@@ -43,18 +43,13 @@ public class UserService {
 
     // Customer Registration
     @Transactional
-    public User registerCustomer(
-            String name,
-            String email,
-            String password) {
+    public User registerCustomer(String name, String email, String password) {
 
         if (userRepository.existsByEmail(email)) {
             throw new RuntimeException("Email is already registered!");
         }
 
-        // Save customer login details
         User user = new User();
-
         user.setName(name);
         user.setEmail(email);
         user.setPassword(passwordEncoder.encode(password));
@@ -62,9 +57,7 @@ public class UserService {
 
         User savedUser = userRepository.save(user);
 
-        // Create corresponding Contact record
         Contact contact = new Contact();
-
         contact.setCustomerName(name);
         contact.setEmail(email);
         contact.setPhone("");
@@ -79,7 +72,7 @@ public class UserService {
         return savedUser;
     }
 
-    // Lead Registration - Existing method
+    // Basic Lead Registration
     @Transactional
     public User registerLead(
             String name,
@@ -93,7 +86,7 @@ public class UserService {
         );
     }
 
-    // Lead Registration with Purchase Requirements
+    // Lead Registration with complete enquiry details
     @Transactional
     public User registerLead(
             String name,
@@ -113,7 +106,6 @@ public class UserService {
         }
 
         User user = new User();
-
         user.setName(name);
         user.setEmail(email);
         user.setPassword(passwordEncoder.encode(password));
@@ -122,10 +114,13 @@ public class UserService {
         User savedUser = userRepository.save(user);
 
         Lead lead = new Lead();
-
         lead.setLeadName(name);
         lead.setEmail(email);
         lead.setPhone(phone);
+        lead.setCompany(company);
+        lead.setRequirementType(requirementType);
+        lead.setProductServiceName(productServiceName);
+        lead.setRequirements(requirements);
         lead.setQuantity(quantity);
         lead.setEstimatedBudget(estimatedBudget);
         lead.setExpectedPurchaseDate(expectedPurchaseDate);
@@ -157,7 +152,6 @@ public class UserService {
         }
 
         User admin = new User();
-
         admin.setName(name);
         admin.setEmail(email);
         admin.setPassword(passwordEncoder.encode(password));
@@ -166,7 +160,7 @@ public class UserService {
         return userRepository.save(admin);
     }
 
-    // User Login Verification
+    // Login Verification
     public User login(String email, String password) {
 
         User user = userRepository.findByEmail(email)
@@ -174,9 +168,7 @@ public class UserService {
                         new RuntimeException("User not found!")
                 );
 
-        if (!passwordEncoder.matches(
-                password, user.getPassword())) {
-
+        if (!passwordEncoder.matches(password, user.getPassword())) {
             throw new RuntimeException("Invalid password!");
         }
 
