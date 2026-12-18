@@ -1,0 +1,132 @@
+
+<div class="customer-page">
+
+  <!-- TOP NAVIGATION -->
+  <nav class="top-navbar">
+
+    <div class="brand">
+      <div class="brand-icon">C</div>
+      <span>CRM <strong>Portal</strong></span>
+    </div>
+
+    <div class="nav-links">
+      <a routerLink="/customer-dashboard">Dashboard</a>
+      <a routerLink="/customer-profile">My Profile</a>
+      <a routerLink="/customer-purchases">My Purchases</a>
+      <a routerLink="/customer-support" routerLinkActive="active">
+        Support
+      </a>
+    </div>
+
+    <!-- LOGGED-IN CUSTOMER -->
+    <div class="customer-info">
+      <span class="profile-icon">{{ customerInitials }}</span>
+      <span>{{ customerName }}</span>
+    </div>
+
+  </nav>
+
+  <!-- PAGE HEADING -->
+  <div class="page-heading">
+    <h1>Customer Support</h1>
+    <p>Need help? Submit a support request and track its progress.</p>
+  </div>
+
+  <div class="support-layout">
+
+    <!-- CREATE TICKET -->
+    <div class="support-card">
+
+      <h2>Create Support Ticket</h2>
+      <p class="subtitle">Tell us how we can help you.</p>
+
+      <form (ngSubmit)="submitTicket()">
+
+        <label>Subject</label>
+        <input
+          type="text"
+          name="subject"
+          [(ngModel)]="subject"
+          placeholder="Enter ticket subject"
+          required
+        />
+
+        <label>Description</label>
+        <textarea
+          name="description"
+          [(ngModel)]="description"
+          placeholder="Describe your issue..."
+          rows="5"
+          required
+        ></textarea>
+
+        <label>Priority</label>
+        <select name="priority" [(ngModel)]="priority">
+          <option value="LOW">Low</option>
+          <option value="MEDIUM">Medium</option>
+          <option value="HIGH">High</option>
+        </select>
+
+        <button type="submit" [disabled]="submittingTicket">
+  {{ submittingTicket ? 'Submitting...' : 'Submit Ticket' }}
+</button>
+        @if (message) {
+          <p class="message">{{ message }}</p>
+        }
+
+        @if (error) {
+          <p class="error-message">{{ error }}</p>
+        }
+
+      </form>
+    </div>
+
+    <!-- TICKET HISTORY -->
+    <div class="support-card ticket-history">
+
+      <h2>My Support Tickets</h2>
+
+      @if (loadingTickets) {
+
+        <div class="empty-state">
+          <p>Loading your support tickets...</p>
+        </div>
+
+      } @else if (tickets.length === 0) {
+
+        <div class="empty-state">
+          <div class="empty-icon">🎧</div>
+          <h3>No Support Tickets</h3>
+          <p>Your submitted support requests will appear here.</p>
+        </div>
+
+      } @else {
+
+        @for (ticket of tickets; track ticket.id) {
+
+          <div class="ticket-item">
+
+            <div class="ticket-header">
+              <strong>{{ ticket.subject }}</strong>
+              <span class="status">{{ ticket.status }}</span>
+            </div>
+
+            <p>{{ ticket.description }}</p>
+
+            <div class="ticket-meta">
+              <span>Priority: {{ ticket.priority }}</span>
+              <span>Ticket ID: #{{ ticket.id }}</span>
+              <span>{{ ticket.createdAt }}</span>
+            </div>
+
+          </div>
+
+        }
+
+      }
+
+    </div>
+
+  </div>
+
+</div>

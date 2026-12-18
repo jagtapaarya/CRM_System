@@ -1,106 +1,172 @@
 
 <div class="customer-dashboard">
 
-  <!-- Top Navigation -->
+  <!-- TOP NAVIGATION -->
   <nav class="top-navbar">
+
     <div class="brand">
       <div class="brand-icon">C</div>
       <span>CRM <strong>Portal</strong></span>
     </div>
 
     <div class="nav-links">
-      <a routerLink="/customer-dashboard" routerLinkActive="active"
+      <a routerLink="/customer-dashboard"
+         routerLinkActive="active"
          [routerLinkActiveOptions]="{exact: true}">
         Dashboard
       </a>
+
       <a routerLink="/customer-profile" routerLinkActive="active">
         My Profile
       </a>
+
       <a routerLink="/customer-purchases" routerLinkActive="active">
         My Purchases
       </a>
+
       <a routerLink="/customer-support" routerLinkActive="active">
         Support
       </a>
     </div>
 
     <div class="customer-info">
-      <span class="profile-icon">👤</span>
-      <span>My Account</span>
+      <span class="profile-icon">{{ customerInitials }}</span>
+      <span class="account-name">{{ customerName }}</span>
     </div>
+
   </nav>
 
-  <!-- Welcome Section -->
+  <!-- WELCOME SECTION -->
   <section class="welcome-section">
     <div>
       <span class="welcome-label">CUSTOMER PORTAL</span>
-      <h1>Welcome Back!</h1>
+
+      <h1>Welcome Back, {{ customerName }}!</h1>
+
       <p>Here's an overview of your account and recent activity.</p>
     </div>
+
     <div class="welcome-icon">👋</div>
   </section>
 
-  <!-- Overview Cards -->
+  <!-- ACCOUNT OVERVIEW -->
   <section class="overview-section">
+
     <h2>Account Overview</h2>
 
     <div class="overview-grid">
 
+      <!-- TOTAL PURCHASES -->
       <div class="overview-card">
         <div class="card-icon purchases-icon">🛍️</div>
+
         <div>
           <p>Total Purchases</p>
-          <h3>—</h3>
+          <h3>{{ totalPurchases }}</h3>
           <span>View your purchase history</span>
         </div>
       </div>
 
+      <!-- ACTIVE PURCHASES -->
       <div class="overview-card">
         <div class="card-icon active-icon">📦</div>
+
         <div>
           <p>Active Purchases</p>
-          <h3>—</h3>
+          <h3>{{ activePurchases }}</h3>
           <span>Track ongoing purchases</span>
         </div>
       </div>
 
+      <!-- OPEN SUPPORT TICKETS -->
       <div class="overview-card">
         <div class="card-icon support-icon">🎧</div>
+
         <div>
           <p>Open Support Tickets</p>
-          <h3>—</h3>
+          <h3>{{ openSupportTickets }}</h3>
           <span>Check your support requests</span>
         </div>
       </div>
 
     </div>
+
   </section>
 
-  <!-- Main Content -->
+  <!-- MAIN CONTENT -->
   <section class="dashboard-content">
 
+    <!-- RECENT ACTIVITIES -->
     <div class="content-card">
+
       <div class="section-heading">
+
         <div>
           <h2>Recent Activity</h2>
           <p>Stay updated with your account activity.</p>
         </div>
+
         <span class="heading-icon">📋</span>
+
       </div>
 
-      <div class="empty-state">
-        <div class="empty-icon">📂</div>
-        <h3>No Recent Activity</h3>
-        <p>Your recent purchases and support updates will appear here.</p>
-      </div>
+      @if (loadingActivity) {
+
+        <div class="empty-state">
+          <p>Loading recent activities...</p>
+        </div>
+
+      } @else if (recentActivities.length === 0) {
+
+        <div class="empty-state">
+          <div class="empty-icon">📂</div>
+
+          <h3>No Recent Activity</h3>
+
+          <p>Your recent purchases and support updates will appear here.</p>
+        </div>
+
+      } @else {
+
+        <div class="activity-list">
+
+          @for (activity of recentActivities; track activity.id) {
+
+            <div class="activity-item">
+
+              <div class="activity-icon">🎧</div>
+
+              <div class="activity-details">
+
+                <h3>{{ activity.activity }}</h3>
+
+                <p>{{ activity.subject }}</p>
+
+                <span class="activity-status">
+                  Status: {{ activity.status.replace('_', ' ') }}
+                </span>
+
+              </div>
+
+            </div>
+
+          }
+
+        </div>
+
+      }
+
     </div>
 
+    <!-- QUICK ACCESS -->
     <div class="content-card quick-actions">
+
       <h2>Quick Access</h2>
       <p>Manage your account easily.</p>
 
       <a routerLink="/customer-profile" class="action-item">
         <span>👤</span>
+
         <div>
           <h3>My Profile</h3>
           <p>View and update your details.</p>
@@ -109,6 +175,7 @@
 
       <a routerLink="/customer-purchases" class="action-item">
         <span>🛍️</span>
+
         <div>
           <h3>My Purchases</h3>
           <p>Check your purchase history.</p>
@@ -117,11 +184,13 @@
 
       <a routerLink="/customer-support" class="action-item">
         <span>🎧</span>
+
         <div>
           <h3>Support</h3>
           <p>Get help with your requests.</p>
         </div>
       </a>
+
     </div>
 
   </section>

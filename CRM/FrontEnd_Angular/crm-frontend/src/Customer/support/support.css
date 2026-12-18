@@ -1,0 +1,234 @@
+
+.customer-page {
+  min-height: 100vh;
+  padding: 30px;
+  background: #f5f9f9;
+  font-family: Arial, sans-serif;
+  color: #244646;
+}
+
+.top-navbar {
+  min-height: 72px;
+  background: white;
+  border-bottom: 1px solid #e2eeee;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 30px;
+  margin: -30px -30px 30px;
+  gap: 20px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.brand strong {
+  color: #087f80;
+}
+
+.brand-icon {
+  width: 36px;
+  height: 36px;
+  background: #087f80;
+  color: white;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+}
+
+.nav-links {
+  display: flex;
+  gap: 8px;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: #647b7b;
+  padding: 11px 13px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+  background: #e5f5f2;
+  color: #087f80;
+}
+
+.customer-info {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.page-heading {
+  margin-bottom: 25px;
+}
+
+.page-heading h1 {
+  font-size: 26px;
+  margin-bottom: 8px;
+}
+
+.page-heading p {
+  color: #718888;
+  font-size: 14px;
+}
+
+.support-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  align-items: start;
+}
+
+.support-card {
+  background: white;
+  border: 1px solid #e5eeee;
+  border-radius: 12px;
+  padding: 25px;
+}
+
+.support-card h2 {
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: #829696;
+  font-size: 13px;
+  margin-bottom: 22px;
+}
+
+form label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 17px 0 8px;
+}
+
+form input,
+form textarea,
+form select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dce8e8;
+  border-radius: 7px;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  outline: none;
+}
+
+form input:focus,
+form textarea:focus,
+form select:focus {
+  border-color: #087f80;
+}
+
+form textarea {
+  resize: vertical;
+}
+
+form button {
+  margin-top: 20px;
+  background: #087f80;
+  color: white;
+  border: none;
+  padding: 12px 22px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+form button:hover {
+  background: #066c6d;
+}
+
+.message {
+  margin-top: 15px;
+  color: #087f80;
+  font-size: 13px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 10px;
+  color: #829696;
+}
+
+.empty-icon {
+  font-size: 38px;
+  margin-bottom: 12px;
+}
+
+.empty-state h3 {
+  color: #315b5b;
+  margin-bottom: 8px;
+}
+
+.empty-state p {
+  font-size: 13px;
+}
+
+.ticket-item {
+  padding: 17px 0;
+  border-bottom: 1px solid #e8eeee;
+}
+
+.ticket-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.status {
+  color: #087f80;
+  background: #e5f5f2;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+}
+
+.ticket-item p {
+  color: #718888;
+  font-size: 13px;
+  margin: 12px 0;
+}
+
+.ticket-meta {
+  display: flex;
+  justify-content: space-between;
+  color: #829696;
+  font-size: 11px;
+}
+
+@media (max-width: 800px) {
+  .customer-page {
+    padding: 16px;
+  }
+
+  .top-navbar {
+    flex-wrap: wrap;
+    padding: 15px;
+    margin: -16px -16px 25px;
+  }
+
+  .nav-links {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .nav-links a {
+    white-space: nowrap;
+  }
+
+  .support-layout {
+    grid-template-columns: 1fr;
+  }
+}

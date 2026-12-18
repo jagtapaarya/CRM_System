@@ -1,0 +1,179 @@
+
+.customer-page {
+  min-height: 100vh;
+  padding: 30px;
+  background: #f5f9f9;
+  font-family: Arial, sans-serif;
+  color: #244646;
+}
+
+.top-navbar {
+  min-height: 72px;
+  background: white;
+  border-bottom: 1px solid #e2eeee;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 30px;
+  margin: -30px -30px 30px;
+  gap: 20px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.brand strong {
+  color: #087f80;
+}
+
+.brand-icon {
+  width: 36px;
+  height: 36px;
+  background: #087f80;
+  color: white;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+}
+
+.nav-links {
+  display: flex;
+  gap: 8px;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: #647b7b;
+  padding: 11px 13px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+  background: #e5f5f2;
+  color: #087f80;
+}
+
+.customer-info {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.page-heading {
+  margin-bottom: 25px;
+}
+
+.page-heading h1 {
+  font-size: 26px;
+  margin-bottom: 8px;
+}
+
+.page-heading p {
+  color: #718888;
+  font-size: 14px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.stat-card,
+.purchase-card {
+  background: white;
+  border: 1px solid #e5eeee;
+  border-radius: 12px;
+  padding: 23px;
+}
+
+.stat-card h3 {
+  font-size: 13px;
+  color: #718888;
+  font-weight: 500;
+  margin-bottom: 13px;
+}
+
+.stat-card h2 {
+  color: #087f80;
+  font-size: 27px;
+}
+
+.purchase-card h2 {
+  font-size: 18px;
+  margin-bottom: 20px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 15px;
+  color: #829696;
+}
+
+.empty-icon {
+  font-size: 38px;
+  margin-bottom: 12px;
+}
+
+.empty-state h3 {
+  color: #315b5b;
+  margin-bottom: 8px;
+}
+
+.empty-state p {
+  font-size: 13px;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th, td {
+  padding: 14px;
+  text-align: left;
+  border-bottom: 1px solid #e8eeee;
+}
+
+th {
+  color: #718888;
+  background: #f7fbfa;
+}
+
+@media (max-width: 800px) {
+  .customer-page {
+    padding: 16px;
+  }
+
+  .top-navbar {
+    flex-wrap: wrap;
+    padding: 15px;
+    margin: -16px -16px 25px;
+  }
+
+  .nav-links {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .nav-links a {
+    white-space: nowrap;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}

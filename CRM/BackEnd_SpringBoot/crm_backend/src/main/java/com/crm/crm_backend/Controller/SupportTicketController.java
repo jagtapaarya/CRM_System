@@ -28,7 +28,7 @@ public class SupportTicketController {
         this.contactRepository = contactRepository;
     }
 
-    // GET ALL SUPPORT TICKETS
+    // ADMIN: VIEW ALL TICKETS
     @GetMapping
     @Transactional(readOnly = true)
     public List<Map<String, Object>> getAllTickets() {
@@ -38,32 +38,67 @@ public class SupportTicketController {
                 .collect(Collectors.toList());
     }
 
-    // CREATE TICKET
-    // Kept for the future customer-side ticket form.
-    @PostMapping
-    public ResponseEntity<?> addTicket(
+    // CUSTOMER: VIEW OWN TICKETS
+    @GetMapping("/customer/{email}")
+    @Transactional(readOnly = true)
+    public ResponseEntity<?> getCustomerTickets(
+            @PathVariable String email) {
+
+        List<Map<String, Object>> tickets =
+                supportRepository.findByCustomer_Email(email)
+                        .stream()
+                        .map(this::convertToMap)
+                        .collect(Collectors.toList());
+
+        return ResponseEntity.ok(tickets);
+    }
+
+    // CUSTOMER: SUBMIT TICKET
+    @PostMapping("/customer")
+    public ResponseEntity<?> addCustomerTicket(
             @RequestBody Map<String, Object> data) {
+
         try {
-            SupportTicket ticket = new SupportTicket();
+            String email = String.valueOf(data.get("email"));
 
-            Object customerId = data.get("customerId");
-
-            if (customerId == null) {
+            if (email.isBlank() || "null".equals(email)) {
                 return ResponseEntity.badRequest()
-                        .body("Customer ID is required");
+                        .body(Map.of("message", "Customer email is required"));
             }
 
-            updateTicket(ticket, data);
+            Contact customer = contactRepository.findByEmail(email)
+                    .orElseThrow(() ->
+                            new RuntimeException("Customer account not found"));
 
-            return ResponseEntity.ok(
-                    convertToMap(supportRepository.save(ticket)));
+            SupportTicket ticket = new SupportTicket();
+            ticket.setCustomer(customer);
+
+            ticket.setSubject(String.valueOf(data.get("subject")));
+            ticket.setDescription(String.valueOf(data.get("description")));
+
+            String priority = data.get("priority") != null
+                    ? String.valueOf(data.get("priority")).toUpperCase()
+                    : "MEDIUM";
+
+            if (!List.of("LOW", "MEDIUM", "HIGH").contains(priority)) {
+                return ResponseEntity.badRequest()
+                        .body(Map.of("message", "Invalid priority"));
+            }
+
+            ticket.setPriority(priority);
+            ticket.setStatus("OPEN");
+
+            SupportTicket saved = supportRepository.save(ticket);
+
+            return ResponseEntity.ok(convertToMap(saved));
 
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest()
+                    .body(Map.of("message", e.getMessage()));
         }
     }
 
-    // UPDATE EXISTING TICKET
+    // ADMIN: UPDATE TICKET
     @PutMapping("/{id}")
     @Transactional
     public ResponseEntity<?> updateTicket(
@@ -77,44 +112,38 @@ public class SupportTicketController {
             return ResponseEntity.notFound().build();
         }
 
-        try {
-            SupportTicket ticket = optional.get();
+        SupportTicket ticket = optional.get();
 
-            // Admin can update priority and status.
-            if (data.containsKey("priority")) {
-                String priority = String.valueOf(data.get("priority"))
-                        .toUpperCase();
+        if (data.containsKey("priority")) {
+            String priority = String.valueOf(data.get("priority"))
+                    .toUpperCase();
 
-                if (!List.of("LOW", "MEDIUM", "HIGH").contains(priority)) {
-                    return ResponseEntity.badRequest()
-                            .body("Invalid priority");
-                }
-
-                ticket.setPriority(priority);
+            if (!List.of("LOW", "MEDIUM", "HIGH").contains(priority)) {
+                return ResponseEntity.badRequest()
+                        .body("Invalid priority");
             }
 
-            if (data.containsKey("status")) {
-                String status = String.valueOf(data.get("status"))
-                        .toUpperCase();
-
-                if (!List.of("OPEN", "IN_PROGRESS", "RESOLVED")
-                        .contains(status)) {
-                    return ResponseEntity.badRequest()
-                            .body("Invalid status");
-                }
-
-                ticket.setStatus(status);
-            }
-
-            return ResponseEntity.ok(
-                    convertToMap(supportRepository.save(ticket)));
-
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            ticket.setPriority(priority);
         }
+
+        if (data.containsKey("status")) {
+            String status = String.valueOf(data.get("status"))
+                    .toUpperCase();
+
+            if (!List.of("OPEN", "IN_PROGRESS", "RESOLVED")
+                    .contains(status)) {
+                return ResponseEntity.badRequest()
+                        .body("Invalid status");
+            }
+
+            ticket.setStatus(status);
+        }
+
+        return ResponseEntity.ok(
+                convertToMap(supportRepository.save(ticket)));
     }
 
-    // DELETE TICKET
+    // ADMIN: DELETE TICKET
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteTicket(@PathVariable Long id) {
 
@@ -125,10 +154,10 @@ public class SupportTicketController {
         supportRepository.deleteById(id);
 
         return ResponseEntity.ok(
-                "Support ticket deleted successfully");
+                Map.of("message", "Support ticket deleted successfully"));
     }
 
-    // SUPPORT SUMMARY
+    // ADMIN: SUPPORT SUMMARY
     @GetMapping("/summary")
     public Map<String, Long> getSummary() {
 
@@ -154,56 +183,10 @@ public class SupportTicketController {
                 .count();
     }
 
-    // CREATE TICKET DETAILS
-    private void updateTicket(
-            SupportTicket ticket,
-            Map<String, Object> data) {
-
-        Object customerId = data.get("customerId");
-
-        if (customerId != null) {
-            Long id = Long.valueOf(customerId.toString());
-
-            Contact customer = contactRepository.findById(id)
-                    .orElseThrow(() ->
-                            new RuntimeException("Customer not found"));
-
-            ticket.setCustomer(customer);
-        }
-
-        if (data.containsKey("subject")) {
-            ticket.setSubject(String.valueOf(data.get("subject")));
-        }
-
-        if (data.containsKey("description")) {
-            ticket.setDescription(
-                    String.valueOf(data.get("description")));
-        }
-
-        String priority = data.containsKey("priority")
-                ? String.valueOf(data.get("priority")).toUpperCase()
-                : "MEDIUM";
-
-        String status = data.containsKey("status")
-                ? String.valueOf(data.get("status")).toUpperCase()
-                : "OPEN";
-
-        if (!List.of("LOW", "MEDIUM", "HIGH").contains(priority)) {
-            throw new RuntimeException("Invalid priority");
-        }
-
-        if (!List.of("OPEN", "IN_PROGRESS", "RESOLVED").contains(status)) {
-            throw new RuntimeException("Invalid status");
-        }
-
-        ticket.setPriority(priority);
-        ticket.setStatus(status);
-    }
-
-    // CONVERT TICKET TO JSON
+    // CONVERT TICKET TO RESPONSE
     private Map<String, Object> convertToMap(SupportTicket ticket) {
 
-        Map<String, Object> map = new HashMap<>();
+        Map<String, Object> map = new LinkedHashMap<>();
 
         map.put("id", ticket.getId());
         map.put("customerId", ticket.getCustomer().getId());

@@ -1,0 +1,102 @@
+
+<div class="customer-page">
+
+  <!-- TOP NAVIGATION -->
+  <nav class="top-navbar">
+
+    <div class="brand">
+      <div class="brand-icon">C</div>
+      <span>CRM <strong>Portal</strong></span>
+    </div>
+
+    <div class="nav-links">
+      <a routerLink="/customer-dashboard">Dashboard</a>
+      <a routerLink="/customer-profile">My Profile</a>
+      <a routerLink="/customer-purchases" routerLinkActive="active">
+        My Purchases
+      </a>
+      <a routerLink="/customer-support">Support</a>
+    </div>
+
+    <!-- CUSTOMER ACCOUNT -->
+    <div class="customer-info">
+      <span class="profile-icon">{{ customerInitials }}</span>
+      <span>{{ customerName }}</span>
+    </div>
+
+  </nav>
+
+  <!-- PAGE HEADING -->
+  <div class="page-heading">
+    <h1>My Purchases</h1>
+    <p>View your purchases and track your deal progress.</p>
+  </div>
+
+  <!-- PURCHASE STATISTICS -->
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <h3>Total Purchases</h3>
+      <h2>—</h2>
+    </div>
+
+    <div class="stat-card">
+      <h3>Completed Purchases</h3>
+      <h2>—</h2>
+    </div>
+
+    <div class="stat-card">
+      <h3>Active Purchases</h3>
+      <h2>—</h2>
+    </div>
+
+  </div>
+
+  <!-- PURCHASE HISTORY -->
+  <div class="purchase-card">
+
+    <h2>Purchase History</h2>
+
+    @if (purchases.length === 0) {
+
+      <div class="empty-state">
+        <div class="empty-icon">🛍️</div>
+        <h3>No Purchases Yet</h3>
+        <p>
+          Your purchase history will appear here once you have purchases.
+        </p>
+      </div>
+
+    } @else {
+
+      <div class="table-wrapper">
+        <table>
+
+          <thead>
+            <tr>
+              <th>Purchase ID</th>
+              <th>Amount</th>
+              <th>Closing Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (purchase of purchases; track purchase.id) {
+              <tr>
+                <td>#{{ purchase.id }}</td>
+                <td>{{ purchase.amount }}</td>
+                <td>{{ purchase.closingDate }}</td>
+                <td>{{ purchase.status }}</td>
+              </tr>
+            }
+          </tbody>
+
+        </table>
+      </div>
+
+    }
+
+  </div>
+
+</div>

@@ -12,14 +12,15 @@ import { UserService } from '../../service/user.service';
   styleUrl: './access.css'
 })
 export class Access {
-
   role = '';
   isRegister = true;
 
   name = '';
   email = '';
   password = '';
+  phone = '';
   ownerCode = '';
+  registrationCode = '';
 
   message = '';
   error = '';
@@ -36,10 +37,14 @@ export class Access {
     this.isRegister =
       this.role === 'LEAD' ||
       this.role === 'CUSTOMER' ||
-      this.role === 'ADMIN';
+      this.role === 'ADMIN' ||
+      this.role === 'SALES';
+
+    if (this.role === 'SUPPORT') {
+      this.isRegister = false;
+    }
   }
 
-  // Customer Registration
   register() {
     this.message = '';
     this.error = '';
@@ -60,7 +65,6 @@ export class Access {
     });
   }
 
-  // Lead Registration
   registerLead() {
     this.message = '';
     this.error = '';
@@ -70,7 +74,7 @@ export class Access {
       email: this.email,
       password: this.password
     }).subscribe({
-     next: (response: any) => {
+      next: (response: any) => {
         this.message = response.message;
         this.isRegister = false;
         this.password = '';
@@ -81,7 +85,6 @@ export class Access {
     });
   }
 
-  // Admin Registration
   registerAdmin() {
     this.message = '';
     this.error = '';
@@ -91,8 +94,7 @@ export class Access {
       email: this.email,
       password: this.password,
       ownerCode: this.ownerCode
-    })
-    .subscribe({
+    }).subscribe({
       next: (response: any) => {
         this.message = response.message;
         this.isRegister = false;
@@ -106,7 +108,31 @@ export class Access {
     });
   }
 
-  // User Login
+  registerSalesperson() {
+    this.message = '';
+    this.error = '';
+
+    this.userService.registerSalesperson({
+      name: this.name,
+      email: this.email,
+      password: this.password,
+      phone: this.phone,
+      registrationCode: this.registrationCode
+    }).subscribe({
+      next: (response: any) => {
+        this.message = response.message;
+        this.isRegister = false;
+
+        this.password = '';
+        this.registrationCode = '';
+      },
+      error: (err: any) => {
+        this.error =
+          err.error?.message || 'Salesperson registration failed.';
+      }
+    });
+  }
+
   login() {
     this.message = '';
     this.error = '';
@@ -116,7 +142,6 @@ export class Access {
       password: this.password
     }).subscribe({
       next: (response: any) => {
-
         const userRole = (response.role || '').toUpperCase();
 
         if (userRole !== this.role) {
@@ -124,6 +149,14 @@ export class Access {
             'You are not authorized to log in with this role.';
           return;
         }
+
+        localStorage.setItem('userId', String(response.id));
+        localStorage.setItem('userName', response.name || '');
+        localStorage.setItem(
+          'userEmail',
+          response.email || this.email
+        );
+        localStorage.setItem('userRole', userRole);
 
         this.message =
           'Login successful! Welcome ' + response.name;

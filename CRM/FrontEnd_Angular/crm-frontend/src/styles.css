@@ -1,1 +1,112 @@
+
+/* =====================================
+   CUSTOMER PORTAL - PRESENTATION FONT
+===================================== */
+
+.customer-dashboard,
+.customer-page {
+  font-size: 16px !important;
+}
+
+/* Navigation */
+.customer-dashboard .brand,
+.customer-page .brand {
+  font-size: 22px !important;
+}
+
+.customer-dashboard .nav-links a,
+.customer-page .nav-links a {
+  font-size: 16px !important;
+  padding: 13px 16px !important;
+}
+
+.customer-dashboard .customer-info,
+.customer-page .customer-info {
+  font-size: 16px !important;
+}
+
+/* Main headings */
+.customer-dashboard h1,
+.customer-page h1 {
+  font-size: 32px !important;
+  font-weight: 700 !important;
+}
+
+.customer-dashboard h2,
+.customer-page h2 {
+  font-size: 23px !important;
+}
+
+.customer-dashboard h3,
+.customer-page h3 {
+  font-size: 18px !important;
+}
+
+/* Descriptions and normal text */
+.customer-dashboard p,
+.customer-page p {
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* Overview and statistics */
+.customer-dashboard .overview-card h3,
+.customer-page .stat-card h3 {
+  font-size: 16px !important;
+}
+
+.customer-dashboard .overview-card h2,
+.customer-page .stat-card h2 {
+  font-size: 32px !important;
+}
+
+/* Profile details */
+.customer-page .detail label {
+  font-size: 15px !important;
+}
+
+.customer-page .detail p {
+  font-size: 17px !important;
+}
+
+/* Forms */
+.customer-page input,
+.customer-page textarea,
+.customer-page select {
+  font-size: 16px !important;
+  padding: 14px !important;
+}
+
+.customer-page form label {
+  font-size: 16px !important;
+}
+
+.customer-page button {
+  font-size: 16px !important;
+  padding: 14px 22px !important;
+}
+
+/* Tables */
+.customer-page table {
+  font-size: 16px !important;
+}
+
+.customer-page th,
+.customer-page td {
+  padding: 16px !important;
+  font-size: 15px !important;
+}
+
+/* Responsive */
+@media (max-width: 800px) {
+  .customer-dashboard h1,
+  .customer-page h1 {
+    font-size: 26px !important;
+  }
+
+  .customer-dashboard .nav-links a,
+  .customer-page .nav-links a {
+    font-size: 14px !important;
+  }
+}
 /* You can add global styles to this file, and also import other style files */

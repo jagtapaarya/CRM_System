@@ -1,0 +1,176 @@
+
+<div class="salesperson-layout">
+
+  <aside class="sidebar">
+
+    <div class="brand">
+      <div class="brand-icon">C</div>
+      <div>
+        <h2>CRM Portal</h2>
+        <span>Sales Workspace</span>
+      </div>
+    </div>
+
+    <div class="profile-card">
+      <div class="avatar">
+        {{ salespersonName.charAt(0).toUpperCase() }}
+      </div>
+      <div>
+        <h3>{{ salespersonName }}</h3>
+        <span>Salesperson</span>
+      </div>
+    </div>
+
+    <nav class="navigation">
+
+      <a routerLink="/sales-dashboard">
+        <span>▦</span> Dashboard
+      </a>
+
+      <a routerLink="/sales-assigned-leads">
+        <span>👥</span> Assigned Leads
+      </a>
+
+      <a routerLink="/sales-deals" routerLinkActive="active">
+        <span>💼</span> Deals
+      </a>
+
+      <a routerLink="/sales-customers">
+        <span>👤</span> Customers
+      </a>
+
+      <a routerLink="/sales-followups">
+        <span>📅</span> Follow-ups
+      </a>
+
+    </nav>
+
+    <button class="logout-btn" (click)="logout()">
+      ↪ Logout
+    </button>
+
+  </aside>
+
+
+  <main class="main-content">
+
+    <div class="top-header">
+      <div>
+        <h1>My Deals</h1>
+        <p>Track and monitor your assigned sales opportunities.</p>
+      </div>
+
+      <button class="refresh-btn" (click)="loadDeals()">
+        ↻ Refresh
+      </button>
+    </div>
+
+
+    <div class="stats-grid">
+
+      <div class="stat-card blue">
+        <div class="stat-icon">💼</div>
+        <p>Total Deals</p>
+        <h2>{{ deals.length }}</h2>
+      </div>
+
+      <div class="stat-card orange">
+        <div class="stat-icon">⏳</div>
+        <p>Open Deals</p>
+        <h2>{{ openDeals }}</h2>
+      </div>
+
+      <div class="stat-card green">
+        <div class="stat-icon">✓</div>
+        <p>Won Deals</p>
+        <h2>{{ wonDeals }}</h2>
+      </div>
+
+      <div class="stat-card revenue">
+        <div class="stat-icon">₹</div>
+        <p>Revenue from Won Deals</p>
+        <h2>{{ totalRevenue | currency:'INR':'symbol':'1.0-0' }}</h2>
+      </div>
+
+    </div>
+
+
+    <div class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <div class="loading" *ngIf="loading">
+      Loading your deals...
+    </div>
+
+
+    <section class="content-card" *ngIf="!loading">
+
+      <div class="section-header">
+        <div>
+          <h2>Deal Records</h2>
+          <p>All deals associated with your salesperson account.</p>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>Deal ID</th>
+              <th>Customer Name</th>
+              <th>Email</th>
+              <th>Deal Amount</th>
+              <th>Closing Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let deal of deals">
+
+              <td>#{{ deal.id }}</td>
+
+              <td>
+                <strong>{{ deal.customerName || 'N/A' }}</strong>
+              </td>
+
+              <td>{{ deal.email || 'N/A' }}</td>
+
+              <td>
+                <strong>
+                  {{ deal.amount | currency:'INR':'symbol':'1.0-0' }}
+                </strong>
+              </td>
+
+              <td>{{ deal.closingDate || 'Not specified' }}</td>
+
+              <td>
+                <span class="status"
+                      [ngClass]="getStatusClass(deal.status)">
+                  {{ deal.status || 'OPEN' }}
+                </span>
+              </td>
+
+            </tr>
+
+            <tr *ngIf="deals.length === 0">
+              <td colspan="6" class="empty-state">
+                No deals have been assigned to you yet.
+              </td>
+            </tr>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+  </main>
+
+</div>

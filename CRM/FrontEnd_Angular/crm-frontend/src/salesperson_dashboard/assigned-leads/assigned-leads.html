@@ -1,0 +1,157 @@
+
+<div class="salesperson-layout">
+
+  <aside class="sidebar">
+
+    <div class="brand">
+      <div class="brand-icon">C</div>
+      <div>
+        <h2>CRM Portal</h2>
+        <span>Sales Workspace</span>
+      </div>
+    </div>
+
+    <div class="profile-card">
+      <div class="avatar">
+        {{ salespersonName.charAt(0).toUpperCase() }}
+      </div>
+      <div>
+        <h3>{{ salespersonName }}</h3>
+        <span>Salesperson</span>
+      </div>
+    </div>
+
+    <nav class="navigation">
+
+      <a routerLink="/sales-dashboard">
+        <span>▦</span> Dashboard
+      </a>
+
+      <a routerLink="/sales-assigned-leads" routerLinkActive="active">
+        <span>👥</span> Assigned Leads
+      </a>
+
+      <a routerLink="/sales-deals">
+        <span>💼</span> Deals
+      </a>
+
+      <a routerLink="/sales-customers">
+        <span>👤</span> Customers
+      </a>
+
+      <a routerLink="/sales-followups">
+        <span>📅</span> Follow-ups
+      </a>
+
+    </nav>
+
+    <button class="logout-btn" (click)="logout()">
+      ↪ Logout
+    </button>
+
+  </aside>
+
+  <main class="main-content">
+
+    <div class="top-header">
+      <div>
+        <h1>Assigned Leads</h1>
+        <p>Manage enquiries assigned to you.</p>
+      </div>
+
+      <button class="refresh-btn" (click)="loadEnquiries()">
+        ↻ Refresh
+      </button>
+    </div>
+
+    <div class="summary-card">
+      <p>Total Assigned Enquiries</p>
+      <h2>{{ enquiries.length }}</h2>
+    </div>
+
+    <div class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <div class="loading" *ngIf="loading">
+      Loading assigned enquiries...
+    </div>
+
+    <section class="content-card" *ngIf="!loading">
+
+      <div class="section-header">
+        <div>
+          <h2>My Enquiries</h2>
+          <p>Enquiries assigned to your account.</p>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+
+        <table>
+          <thead>
+            <tr>
+              <th>Lead / Customer</th>
+              <th>Contact</th>
+              <th>Product / Service</th>
+              <th>Requirements</th>
+              <th>Quantity</th>
+              <th>Budget</th>
+              <th>Expected Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <tr *ngFor="let item of enquiries">
+
+              <td>
+                <strong>{{ item.leadName || item.customerName || 'N/A' }}</strong>
+                <small>{{ item.company || 'Individual' }}</small>
+              </td>
+
+              <td>
+                {{ item.phone || 'N/A' }}
+                <small>{{ item.email }}</small>
+              </td>
+
+              <td>{{ item.productServiceName || 'N/A' }}</td>
+
+              <td>{{ item.requirements || 'N/A' }}</td>
+
+              <td>{{ item.quantity || 'N/A' }}</td>
+
+              <td>
+                {{ item.estimatedBudget
+                  ? (item.estimatedBudget | currency:'INR':'symbol':'1.0-0')
+                  : 'N/A' }}
+              </td>
+
+              <td>{{ item.expectedPurchaseDate || 'N/A' }}</td>
+
+              <td>
+                <span class="status"
+                      [ngClass]="getStatusClass(item.status)">
+                  {{ item.status || 'NEW' }}
+                </span>
+              </td>
+
+            </tr>
+
+            <tr *ngIf="enquiries.length === 0">
+              <td colspan="8" class="empty-state">
+                No enquiries have been assigned to you yet.
+              </td>
+            </tr>
+
+          </tbody>
+        </table>
+
+      </div>
+
+    </section>
+
+  </main>
+
+</div>

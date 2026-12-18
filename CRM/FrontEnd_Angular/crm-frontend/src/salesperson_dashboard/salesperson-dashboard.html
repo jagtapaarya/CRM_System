@@ -1,0 +1,289 @@
+
+<div class="salesperson-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+
+    <div class="brand">
+      <div class="brand-icon">C</div>
+      <div>
+        <h2>CRM Portal</h2>
+        <span>Sales Workspace</span>
+      </div>
+    </div>
+
+    <!-- Salesperson Profile -->
+    <div class="profile-card">
+      <div class="avatar">
+        {{ salespersonName.charAt(0).toUpperCase() }}
+      </div>
+      <div>
+        <h3>{{ salespersonName }}</h3>
+        <span>Salesperson</span>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navigation">
+
+      <a routerLink="/sales-dashboard"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{exact: true}">
+        <span>▦</span>
+        Dashboard
+      </a>
+
+      <a routerLink="/sales-assigned-leads"
+         routerLinkActive="active">
+        <span>👥</span>
+        Assigned Leads
+      </a>
+
+      <a routerLink="/sales-deals"
+         routerLinkActive="active">
+        <span>💼</span>
+        Deals
+      </a>
+
+      <a routerLink="/sales-customers"
+         routerLinkActive="active">
+        <span>👤</span>
+        Customers
+      </a>
+
+      <a routerLink="/sales-followups"
+         routerLinkActive="active">
+        <span>📅</span>
+        Follow-ups
+      </a>
+
+    </nav>
+
+    <button class="logout-btn" (click)="logout()">
+      ↪ Logout
+    </button>
+
+  </aside>
+
+
+  <!-- Main Dashboard -->
+  <main class="main-content">
+
+    <!-- Header -->
+    <div class="top-header">
+      <div>
+        <h1>Sales Dashboard</h1>
+        <p>Welcome back, {{ salespersonName }}! Here's your sales overview.</p>
+      </div>
+
+      <button class="refresh-btn" (click)="loadDashboard()">
+        ↻ Refresh Dashboard
+      </button>
+    </div>
+
+
+    <!-- Error Message -->
+    <div class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+
+    <!-- Loading -->
+    <div class="loading" *ngIf="loading">
+      Loading your dashboard...
+    </div>
+
+
+    <!-- Dashboard Content -->
+    <ng-container *ngIf="!loading">
+
+      <!-- Summary Cards -->
+      <div class="stats-grid">
+
+        <div class="stat-card blue">
+          <div class="stat-icon">📋</div>
+          <p>Total Assigned Enquiries</p>
+          <h2>{{ summary.totalEnquiries || 0 }}</h2>
+        </div>
+
+        <div class="stat-card orange">
+          <div class="stat-icon">🆕</div>
+          <p>New Enquiries</p>
+          <h2>{{ summary.newEnquiries || 0 }}</h2>
+        </div>
+
+        <div class="stat-card purple">
+          <div class="stat-icon">⏳</div>
+          <p>In Progress</p>
+          <h2>{{ summary.inProgressEnquiries || 0 }}</h2>
+        </div>
+
+        <div class="stat-card teal">
+          <div class="stat-icon">💼</div>
+          <p>Active Deals</p>
+          <h2>{{ summary.openDeals || 0 }}</h2>
+        </div>
+
+        <div class="stat-card green">
+          <div class="stat-icon">✓</div>
+          <p>Won Deals</p>
+          <h2>{{ summary.wonDeals || 0 }}</h2>
+        </div>
+
+        <div class="stat-card revenue">
+          <div class="stat-icon">₹</div>
+          <p>Total Revenue</p>
+          <h2>
+            {{ summary.totalRevenue || 0 | currency:'INR':'symbol':'1.0-0' }}
+          </h2>
+        </div>
+
+      </div>
+
+
+      <!-- Assigned Enquiries -->
+      <section class="content-card">
+
+        <div class="section-header">
+          <div>
+            <h2>Assigned Enquiries</h2>
+            <p>Enquiries assigned to you by the administrator.</p>
+          </div>
+
+          <a routerLink="/sales-assigned-leads">
+            View All
+          </a>
+        </div>
+
+        <div class="table-wrapper">
+
+          <table>
+            <thead>
+              <tr>
+                <th>Customer / Lead</th>
+                <th>Product / Service</th>
+                <th>Phone</th>
+                <th>Quantity</th>
+                <th>Budget</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <tr *ngFor="let enquiry of enquiries">
+
+                <td>
+                  <strong>
+                    {{ enquiry.leadName || enquiry.customerName || 'N/A' }}
+                  </strong>
+                  <small>{{ enquiry.email }}</small>
+                </td>
+
+                <td>
+                  {{ enquiry.productServiceName || enquiry.productName || 'N/A' }}
+                </td>
+
+                <td>{{ enquiry.phone || 'N/A' }}</td>
+
+                <td>{{ enquiry.quantity || 'N/A' }}</td>
+
+                <td>
+                  {{ enquiry.estimatedBudget
+                    ? (enquiry.estimatedBudget | currency:'INR':'symbol':'1.0-0')
+                    : 'N/A' }}
+                </td>
+
+                <td>
+                  <span class="status"
+                        [ngClass]="getStatusClass(enquiry.status)">
+                    {{ enquiry.status || 'NEW' }}
+                  </span>
+                </td>
+
+              </tr>
+
+              <tr *ngIf="enquiries.length === 0">
+                <td colspan="6" class="empty-state">
+                  No enquiries have been assigned to you yet.
+                </td>
+              </tr>
+
+            </tbody>
+          </table>
+
+        </div>
+
+      </section>
+
+
+      <!-- Recent Deals -->
+      <section class="content-card">
+
+        <div class="section-header">
+          <div>
+            <h2>Recent Deals</h2>
+            <p>Overview of your assigned sales opportunities.</p>
+          </div>
+
+          <a routerLink="/sales-deals">
+            View All
+          </a>
+        </div>
+
+        <div class="table-wrapper">
+
+          <table>
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Email</th>
+                <th>Deal Amount</th>
+                <th>Closing Date</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <tr *ngFor="let deal of deals">
+
+                <td>
+                  <strong>{{ deal.customerName || 'N/A' }}</strong>
+                </td>
+
+                <td>{{ deal.email || 'N/A' }}</td>
+
+                <td>
+                  {{ deal.amount | currency:'INR':'symbol':'1.0-0' }}
+                </td>
+
+                <td>{{ deal.closingDate || 'N/A' }}</td>
+
+                <td>
+                  <span class="status"
+                        [ngClass]="getStatusClass(deal.status)">
+                    {{ deal.status || 'OPEN' }}
+                  </span>
+                </td>
+
+              </tr>
+
+              <tr *ngIf="deals.length === 0">
+                <td colspan="5" class="empty-state">
+                  No deals are currently assigned to you.
+                </td>
+              </tr>
+
+            </tbody>
+          </table>
+
+        </div>
+
+      </section>
+
+    </ng-container>
+
+  </main>
+
+</div>

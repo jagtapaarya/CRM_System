@@ -12,21 +12,35 @@ public class Lead {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "lead_name")
     private String leadName;
+
     private String email;
     private String phone;
     private String company;
 
+    @Column(name = "requirement_type")
     private String requirementType;
+
+    @Column(name = "product_service_name")
     private String productServiceName;
 
     @Column(length = 2000)
     private String requirements;
 
     private Integer quantity;
+
+    @Column(name = "estimated_budget")
     private Double estimatedBudget;
+
+    @Column(name = "expected_purchase_date")
     private LocalDate expectedPurchaseDate;
-    private String status;
+
+    private String status = "NEW";
+
+    // Identifies whether the enquiry came from a Lead or Customer.
+    @Column(name = "origin_type")
+    private String originType;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "salesperson_id")
@@ -75,12 +89,18 @@ public class Lead {
     public LocalDate getExpectedPurchaseDate() {
         return expectedPurchaseDate;
     }
+
     public void setExpectedPurchaseDate(LocalDate expectedPurchaseDate) {
         this.expectedPurchaseDate = expectedPurchaseDate;
     }
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public String getOriginType() { return originType; }
+    public void setOriginType(String originType) {
+        this.originType = originType;
+    }
 
     public User getSalesperson() { return salesperson; }
     public void setSalesperson(User salesperson) {

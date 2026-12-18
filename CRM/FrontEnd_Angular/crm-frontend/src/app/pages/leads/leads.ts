@@ -8,11 +8,24 @@ interface Lead {
   leadName: string;
   email: string;
   phone: string;
+  company?: string;
+  productServiceName?: string;
+  requirementType?: string;
   requirements: string;
   quantity: number | null;
   estimatedBudget: number | null;
   expectedPurchaseDate: string;
   status: string;
+  originType?: string;
+  salespersonId?: number | null;
+  salespersonName?: string | null;
+  selectedSalespersonId?: number | null;
+}
+
+interface Salesperson {
+  id: number;
+  name: string;
+  email: string;
 }
 
 @Component({
@@ -25,8 +38,11 @@ interface Lead {
 export class Leads implements OnInit {
 
   leads: Lead[] = [];
+  salespeople: Salesperson[] = [];
+
   loading = false;
   errorMessage = '';
+  assignmentLoadingId: number | null = null;
 
   showForm = false;
   editingId: number | null = null;
@@ -40,6 +56,7 @@ export class Leads implements OnInit {
 
   ngOnInit(): void {
     this.loadLeads();
+    this.loadSalespeople();
   }
 
   private emptyLead(): Lead {
@@ -48,25 +65,38 @@ export class Leads implements OnInit {
       leadName: '',
       email: '',
       phone: '',
+      company: '',
+      productServiceName: '',
+      requirementType: '',
       requirements: '',
       quantity: null,
       estimatedBudget: null,
       expectedPurchaseDate: '',
-      status: 'NEW'
+      status: 'NEW',
+      originType: 'LEAD',
+      salespersonId: null,
+      salespersonName: null,
+      selectedSalespersonId: null
     };
   }
 
-  // Load leads and hide converted leads
+  // Load all Lead and Customer enquiries
   loadLeads(): void {
     this.loading = true;
     this.errorMessage = '';
     this.cdr.detectChanges();
 
-    this.userService.getAdminLeads().subscribe({
+    this.userService.getAllEnquiries().subscribe({
       next: (data: Lead[]) => {
 
         this.leads = Array.isArray(data)
-          ? data.filter(lead => lead.status !== 'CONVERTED')
+          ? data.map(lead => ({
+              ...lead,
+              originType: lead.originType || 'LEAD',
+              salespersonId: lead.salespersonId ?? null,
+              salespersonName: lead.salespersonName ?? null,
+              selectedSalespersonId: lead.salespersonId ?? null
+            }))
           : [];
 
         this.loading = false;
@@ -74,15 +104,31 @@ export class Leads implements OnInit {
       },
 
       error: (error: any) => {
-        console.error('Loading leads error:', error);
-        this.errorMessage = 'Unable to load leads. Please check the backend.';
+        console.error('Loading enquiries error:', error);
+        this.errorMessage =
+          'Unable to load enquiries. Please check the backend.';
         this.loading = false;
         this.cdr.detectChanges();
       }
     });
   }
 
-  // Add new lead
+  // Load available salespeople
+  loadSalespeople(): void {
+    this.userService.getSalespeople().subscribe({
+      next: (data: Salesperson[]) => {
+        this.salespeople = Array.isArray(data) ? data : [];
+        this.cdr.detectChanges();
+      },
+      error: (error: any) => {
+        console.error('Loading salespeople error:', error);
+        this.salespeople = [];
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  // Add manual lead
   addLead(): void {
     this.editingId = null;
     this.newLead = this.emptyLead();
@@ -115,9 +161,11 @@ export class Leads implements OnInit {
 
     request.subscribe({
       next: () => {
-        alert(isEditing
-          ? 'Lead updated successfully!'
-          : 'Lead added successfully!');
+        alert(
+          isEditing
+            ? 'Lead updated successfully!'
+            : 'Lead added successfully!'
+        );
 
         this.cancelForm();
         this.loadLeads();
@@ -132,25 +180,72 @@ export class Leads implements OnInit {
 
   // Delete lead
   deleteLead(id: number): void {
-    if (!confirm('Are you sure you want to delete this lead?')) {
+    if (!confirm('Are you sure you want to delete this enquiry?')) {
       return;
     }
 
     this.userService.deleteLead(id).subscribe({
       next: () => {
-        alert('Lead deleted successfully!');
+        alert('Enquiry deleted successfully!');
         this.loadLeads();
       },
 
       error: (error: any) => {
-        console.error('Delete lead error:', error);
-        alert('Unable to delete lead. Please check the backend.');
+        console.error('Delete enquiry error:', error);
+        alert('Unable to delete enquiry. Please check the backend.');
       }
     });
   }
 
-  // Convert qualified lead into customer
+  // Assign salesperson
+  assignSalesperson(lead: Lead): void {
+
+    if (!lead.selectedSalespersonId) {
+      alert('Please select a salesperson first.');
+      return;
+    }
+
+    this.assignmentLoadingId = lead.id;
+
+    this.userService.assignSalesperson(
+      lead.id,
+      lead.selectedSalespersonId
+    ).subscribe({
+      next: (response: any) => {
+
+        lead.salespersonId = response.salespersonId;
+        lead.salespersonName = response.salespersonName;
+        lead.status = response.status;
+        lead.selectedSalespersonId = response.salespersonId;
+
+        alert('Salesperson assigned successfully!');
+
+        this.assignmentLoadingId = null;
+        this.cdr.detectChanges();
+      },
+
+      error: (error: any) => {
+        console.error('Salesperson assignment error:', error);
+
+        alert(
+          error.error?.message ||
+          'Unable to assign salesperson.'
+        );
+
+        this.assignmentLoadingId = null;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  // Convert qualified Lead into Customer
   convertLead(lead: Lead): void {
+
+    if (lead.originType === 'CUSTOMER') {
+      alert('This enquiry already belongs to a customer.');
+      return;
+    }
+
     if (lead.status !== 'QUALIFIED') {
       alert('Only qualified leads can be converted.');
       return;
@@ -168,6 +263,7 @@ export class Leads implements OnInit {
 
       error: (error: any) => {
         console.error('Lead conversion error:', error);
+
         alert(
           error.error?.message ||
           'Unable to convert lead. Please check the backend.'
@@ -176,7 +272,6 @@ export class Leads implements OnInit {
     });
   }
 
-  // Cancel form
   cancelForm(): void {
     this.showForm = false;
     this.editingId = null;

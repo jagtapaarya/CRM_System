@@ -11,4 +11,6 @@ import java.util.List;
 public interface LeadRepository extends JpaRepository<Lead, Long> {
 
     List<Lead> findBySalespersonId(Long salespersonId);
+
+    List<Lead> findByEmailOrderByIdDesc(String email);
 }

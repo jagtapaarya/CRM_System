@@ -1,0 +1,252 @@
+
+<div class="salesperson-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">C</div>
+      <div>
+        <h2>CRM Portal</h2>
+        <small>Sales Workspace</small>
+      </div>
+    </div>
+
+    <div class="profile-card">
+      <div class="avatar">
+        {{ salespersonName.charAt(0).toUpperCase() }}
+      </div>
+      <div>
+        <strong>{{ salespersonName }}</strong>
+        <small>Salesperson</small>
+      </div>
+    </div>
+
+    <nav class="navigation">
+      <a routerLink="/sales-dashboard">Dashboard</a>
+      <a routerLink="/sales-assigned-leads">Assigned Leads</a>
+      <a routerLink="/sales-deals">Deals</a>
+      <a routerLink="/sales-customers">Customers</a>
+      <a routerLink="/sales-followups" class="active">Follow-ups</a>
+    </nav>
+
+    <button class="logout-btn" (click)="logout()">
+      Logout
+    </button>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <header class="top-header">
+      <div>
+        <h1>Follow-up Management</h1>
+        <p>Stay connected with your leads and never miss an important follow-up.</p>
+      </div>
+
+      <button class="primary-btn" (click)="openAddForm()">
+        + Add Follow-up
+      </button>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="followup-hero">
+      <div class="hero-content">
+        <span class="hero-label">YOUR SALES ACTIVITY</span>
+        <h2>Build better customer relationships.</h2>
+        <p>
+          Keep track of upcoming conversations, follow-up dates,
+          and completed activities in one place.
+        </p>
+        <button class="hero-btn" (click)="openAddForm()">
+          Schedule a Follow-up
+        </button>
+      </div>
+
+      <div class="hero-illustration">
+        <div class="calendar-art">
+          <div class="calendar-top"></div>
+          <div class="calendar-body">
+            <span>✓</span>
+            <span>✓</span>
+            <span>•</span>
+            <span>•</span>
+            <span>✓</span>
+            <span>•</span>
+          </div>
+        </div>
+        <div class="hero-circle"></div>
+      </div>
+    </section>
+
+    <!-- MESSAGES -->
+    <div class="error-message" *ngIf="errorMessage">
+      {{ errorMessage }}
+    </div>
+
+    <div class="success-message" *ngIf="successMessage">
+      {{ successMessage }}
+    </div>
+
+    <!-- STATISTICS -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon total-icon">📅</div>
+        <span>Total Follow-ups</span>
+        <h2>{{ followups.length }}</h2>
+        <small>All scheduled activities</small>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon pending-icon">⏳</div>
+        <span>Pending</span>
+        <h2>{{ pendingCount }}</h2>
+        <small>Awaiting completion</small>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon completed-icon">✓</div>
+        <span>Completed</span>
+        <h2>{{ completedCount }}</h2>
+        <small>Successfully completed</small>
+      </div>
+    </section>
+
+    <!-- ADD / EDIT FORM -->
+    <section class="form-card" *ngIf="showForm">
+      <div class="section-header">
+        <div>
+          <h2>{{ isEditing ? 'Edit Follow-up' : 'Schedule New Follow-up' }}</h2>
+          <p>Enter the details of your customer follow-up.</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Select Assigned Lead *</label>
+          <select [(ngModel)]="form.leadId" [disabled]="isEditing">
+            <option value="">Choose a lead</option>
+            <option *ngFor="let enquiry of enquiries" [value]="enquiry.id">
+              {{ enquiry.leadName || enquiry.name || 'Lead #' + enquiry.id }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Follow-up Date *</label>
+          <input
+            type="date"
+            [(ngModel)]="form.followUpDate">
+        </div>
+
+        <div class="form-group full-width">
+          <label>Notes</label>
+          <textarea
+            rows="4"
+            [(ngModel)]="form.notes"
+            placeholder="Add discussion points, customer requirements or reminders...">
+          </textarea>
+        </div>
+
+      </div>
+
+      <div class="form-actions">
+        <button class="cancel-btn" (click)="showForm = false">
+          Cancel
+        </button>
+
+        <button class="primary-btn" (click)="saveFollowUp()">
+          {{ isEditing ? 'Update Follow-up' : 'Save Follow-up' }}
+        </button>
+      </div>
+    </section>
+
+    <!-- FOLLOW-UP TABLE -->
+    <section class="content-card">
+
+      <div class="section-header">
+        <div>
+          <h2>Your Follow-ups</h2>
+          <p>Manage your scheduled customer interactions.</p>
+        </div>
+
+        <button class="refresh-btn" (click)="loadData()">
+          ↻ Refresh
+        </button>
+      </div>
+
+      <div class="loading" *ngIf="loading">
+        Loading follow-ups...
+      </div>
+
+      <div class="table-wrapper" *ngIf="!loading && followups.length > 0">
+        <table>
+          <thead>
+            <tr>
+              <th>Lead</th>
+              <th>Follow-up Date</th>
+              <th>Notes</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let item of followups">
+              <td>
+                <strong>
+                  {{ item.leadName || item.lead?.leadName || 'Lead #' + item.leadId }}
+                </strong>
+              </td>
+
+              <td>{{ item.followUpDate | date:'mediumDate' }}</td>
+
+              <td>{{ item.notes || 'No notes added' }}</td>
+
+              <td>
+                <span class="status" [ngClass]="getStatusClass(item.status)">
+                  {{ item.status || 'PENDING' }}
+                </span>
+              </td>
+
+              <td>
+                <div class="action-buttons">
+                  <button
+                    class="edit-btn"
+                    (click)="editFollowUp(item)"
+                    [disabled]="item.status === 'COMPLETED'">
+                    Edit
+                  </button>
+
+                  <button
+                    class="complete-btn"
+                    *ngIf="item.status !== 'COMPLETED'"
+                    (click)="completeFollowUp(item)">
+                    Complete
+                  </button>
+
+                  <button
+                    class="delete-btn"
+                    (click)="deleteFollowUp(item.id)">
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="empty-state" *ngIf="!loading && followups.length === 0">
+        <div class="empty-icon">📅</div>
+        <h3>No follow-ups scheduled yet</h3>
+        <p>Create your first follow-up to keep track of customer conversations.</p>
+        <button class="primary-btn" (click)="openAddForm()">
+          + Schedule Follow-up
+        </button>
+      </div>
+
+    </section>
+
+  </main>
+</div>
