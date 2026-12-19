@@ -1,6 +1,6 @@
 
 import { Component, OnInit } from '@angular/core';
-import { CommonModule, DatePipe, CurrencyPipe } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { UserService } from '../../service/user.service';
 
@@ -32,13 +32,11 @@ export class Sales implements OnInit {
 
   loading = false;
   errorMessage = '';
-
   searchText = '';
   selectedStatus = 'ALL';
 
   showForm = false;
   isEditing = false;
-
   selectedFilter = 'ALL';
 
   summary: any = {
@@ -71,51 +69,59 @@ export class Sales implements OnInit {
     this.loadDeals();
     this.loadSummary();
     this.loadCustomers();
+    this.loadSalespeople();
   }
 
-  // LOAD DEALS
   loadDeals(): void {
     this.loading = true;
 
     this.userService.getDeals().subscribe({
       next: (data) => {
-        this.deals = data;
+        this.deals = data || [];
+        console.log('Deals loaded:', this.deals);
         this.loading = false;
       },
       error: (error) => {
-        console.error(error);
+        console.error('Unable to load deals:', error);
         this.errorMessage = 'Unable to load deals.';
         this.loading = false;
       }
     });
   }
 
-  // LOAD SUMMARY
   loadSummary(): void {
     this.userService.getDealSummary().subscribe({
       next: (data) => {
         this.summary = data;
       },
-      error: (error) => {
-        console.error(error);
-      }
+      error: (error) => console.error(error)
     });
   }
 
-  // LOAD CUSTOMERS
   loadCustomers(): void {
     this.userService.getContacts().subscribe({
       next: (data) => {
-        this.customers = data;
+        this.customers = data || [];
       },
       error: (error) => console.error(error)
     });
   }
 
-  // FILTERED DEALS
+  loadSalespeople(): void {
+    this.userService.getSalespeople().subscribe({
+      next: (data) => {
+        this.salespeople = data || [];
+        console.log('Salespeople loaded:', this.salespeople);
+      },
+      error: (error) => {
+        console.error('Unable to load salespeople:', error);
+        this.salespeople = [];
+      }
+    });
+  }
+
   get filteredDeals(): Deal[] {
     return this.deals.filter(deal => {
-
       const matchesSearch =
         deal.customerName?.toLowerCase().includes(this.searchText.toLowerCase()) ||
         deal.email?.toLowerCase().includes(this.searchText.toLowerCase());
@@ -128,28 +134,23 @@ export class Sales implements OnInit {
     });
   }
 
-  // STATUS FILTER
   filterByStatus(status: string): void {
     this.selectedStatus = status;
   }
 
-  // OPEN ADD FORM
   addDeal(): void {
     this.isEditing = false;
     this.dealForm = { ...this.emptyDeal };
     this.showForm = true;
   }
 
-  // OPEN EDIT FORM
   editDeal(deal: Deal): void {
     this.isEditing = true;
     this.dealForm = { ...deal };
     this.showForm = true;
   }
 
-  // SAVE DEAL
   saveDeal(): void {
-
     if (!this.dealForm.contactId || this.dealForm.amount <= 0) {
       alert('Please select a customer and enter a valid amount.');
       return;
@@ -160,42 +161,49 @@ export class Sales implements OnInit {
       amount: this.dealForm.amount,
       status: this.dealForm.status,
       closingDate: this.dealForm.closingDate || null,
-      salespersonId: this.dealForm.salespersonId || null
+      salespersonId: this.dealForm.salespersonId
+        ? Number(this.dealForm.salespersonId)
+        : null
     };
 
-    if (this.isEditing) {
+    console.log('Selected salesperson ID:', this.dealForm.salespersonId);
+    console.log('Deal data being sent:', data);
 
+    if (this.isEditing) {
       this.userService.updateDeal(this.dealForm.id, data).subscribe({
-        next: () => {
+        next: (response) => {
+          console.log('UPDATE RESPONSE:', response);
+
           alert('Deal updated successfully.');
           this.closeForm();
           this.refreshData();
         },
         error: (error) => {
-          console.error(error);
-          alert('Unable to update deal.');
+          console.error('UPDATE ERROR:', error);
+          console.error('Backend message:', error.error);
+          alert('Unable to update deal. Check console.');
         }
       });
 
     } else {
-
       this.userService.addDeal(data).subscribe({
-        next: () => {
+        next: (response) => {
+          console.log('ADD RESPONSE:', response);
+
           alert('Deal added successfully.');
           this.closeForm();
           this.refreshData();
         },
         error: (error) => {
-          console.error(error);
+          console.error('ADD ERROR:', error);
+          console.error('Backend message:', error.error);
           alert('Unable to add deal.');
         }
       });
     }
   }
 
-  // DELETE DEAL
   deleteDeal(id: number): void {
-
     if (!confirm('Are you sure you want to delete this deal?')) {
       return;
     }
@@ -212,19 +220,16 @@ export class Sales implements OnInit {
     });
   }
 
-  // REFRESH DATA
   refreshData(): void {
     this.loadDeals();
     this.loadSummary();
   }
 
-  // CLOSE FORM
   closeForm(): void {
     this.showForm = false;
     this.dealForm = { ...this.emptyDeal };
   }
 
-  // PIPELINE COUNTS
   get wonCount(): number {
     return this.deals.filter(d => d.status === 'WON').length;
   }
@@ -236,5 +241,4 @@ export class Sales implements OnInit {
   get lostCount(): number {
     return this.deals.filter(d => d.status === 'LOST').length;
   }
-
 }

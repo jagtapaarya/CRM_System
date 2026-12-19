@@ -5,6 +5,7 @@ import com.crm.crm_backend.Entity.User;
 import com.crm.crm_backend.Entity.Role;
 import com.crm.crm_backend.Entity.Contact;
 import com.crm.crm_backend.Entity.AppSetting;
+
 import com.crm.crm_backend.Repository.UserRepository;
 import com.crm.crm_backend.Repository.ContactRepository;
 import com.crm.crm_backend.Repository.AppSettingRepository;
@@ -52,9 +53,11 @@ public class UserService {
 
         validateRegistration(name, email, password);
 
+        String cleanedEmail = email.trim();
+
         User user = new User();
         user.setName(name.trim());
-        user.setEmail(email.trim());
+        user.setEmail(cleanedEmail);
         user.setPassword(passwordEncoder.encode(password));
         user.setPhone(phone);
         user.setRole(Role.CUSTOMER);
@@ -62,11 +65,11 @@ public class UserService {
         User savedUser = userRepository.save(user);
 
         // Preserve Contact record required by Support Tickets.
-        Contact contact = contactRepository.findByEmail(email.trim())
+        Contact contact = contactRepository.findByEmail(cleanedEmail)
                 .orElseGet(Contact::new);
 
         contact.setCustomerName(name.trim());
-        contact.setEmail(email.trim());
+        contact.setEmail(cleanedEmail);
         contact.setPhone(phone == null ? "" : phone);
         contact.setCompany("");
         contact.setCategory("NEW");
@@ -83,10 +86,12 @@ public class UserService {
     @Transactional
     public User registerCustomer(
             String name, String email, String password) {
+
         return registerCustomer(name, email, password, null);
     }
 
-    // LEAD REGISTRATION — ACCOUNT ONLY
+    // LEAD REGISTRATION
+    @Transactional
     public User registerLead(
             String name, String email, String password, String phone) {
 
@@ -103,12 +108,15 @@ public class UserService {
     }
 
     // BACKWARD-COMPATIBLE LEAD REGISTRATION
+    @Transactional
     public User registerLead(
             String name, String email, String password) {
+
         return registerLead(name, email, password, null);
     }
 
     // ADMIN REGISTRATION
+    @Transactional
     public User registerAdmin(
             String name,
             String email,
@@ -118,6 +126,7 @@ public class UserService {
         if (ownerCode == null ||
                 adminRegistrationCode == null ||
                 !adminRegistrationCode.equals(ownerCode.trim())) {
+
             throw new RuntimeException(
                     "Invalid owner registration code!");
         }
@@ -134,6 +143,7 @@ public class UserService {
     }
 
     // SALESPERSON REGISTRATION
+    @Transactional
     public User registerSalesperson(
             String name,
             String email,
@@ -146,6 +156,7 @@ public class UserService {
         if (registrationCode == null ||
                 registrationCode.isBlank() ||
                 !activeCode.equals(registrationCode.trim())) {
+
             throw new RuntimeException(
                     "Invalid salesperson registration code!");
         }
@@ -169,6 +180,7 @@ public class UserService {
         return appSettingRepository.findById(SALES_CODE_KEY)
                 .map(AppSetting::getValue)
                 .orElseGet(() -> {
+
                     String initialCode =
                             defaultSalesRegistrationCode.trim();
 
@@ -218,16 +230,30 @@ public class UserService {
     // LOGIN
     public User login(String email, String password) {
 
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() ->
-                        new RuntimeException("User not found!"));
-
-        if (!passwordEncoder.matches(password, user.getPassword())) {
-            throw new RuntimeException("Invalid password!");
+        if (email == null || email.isBlank() ||
+                password == null || password.isBlank()) {
+            throw new RuntimeException("Email and password are required!");
         }
 
+        User user = userRepository.findByEmail(email.trim())
+                .orElseThrow(() ->
+                        new RuntimeException("User not found"));
+
+        boolean matched = passwordEncoder.matches(
+                password,
+                user.getPassword()
+        );
+
+        if (!matched) {
+            throw new RuntimeException("Invalid password");
+        }
+        System.out.println("LOGIN EMAIL: " + user.getEmail());
+        System.out.println("LOGIN ROLE: " + user.getRole());
+        System.out.println("PASSWORD MATCH: " +
+                passwordEncoder.matches(password, user.getPassword()));
         return user;
     }
+
 
     // COMMON VALIDATION
     private void validateRegistration(
@@ -252,7 +278,12 @@ public class UserService {
 
     // PROFILE LOOKUP
     public User getUserByEmail(String email) {
-        return userRepository.findByEmail(email)
+
+        if (email == null || email.isBlank()) {
+            throw new RuntimeException("Email is required!");
+        }
+
+        return userRepository.findByEmail(email.trim())
                 .orElseThrow(() ->
                         new RuntimeException("User not found!"));
     }
@@ -274,11 +305,13 @@ public class UserService {
 
         // Keep customer's Contact record synchronized.
         if (user.getRole() == Role.CUSTOMER) {
-            contactRepository.findByEmail(email).ifPresent(contact -> {
-                contact.setCustomerName(savedUser.getName());
-                contact.setPhone(phone);
-                contactRepository.save(contact);
-            });
+
+            contactRepository.findByEmail(email.trim())
+                    .ifPresent(contact -> {
+                        contact.setCustomerName(savedUser.getName());
+                        contact.setPhone(phone);
+                        contactRepository.save(contact);
+                    });
         }
 
         return savedUser;

@@ -1,3 +1,4 @@
+
 import { Routes } from '@angular/router';
 
 import { Welcome } from './pages/welcome/welcome';
@@ -12,7 +13,8 @@ import { Support } from './pages/support/support';
 import { Reports } from './pages/reports/reports';
 
 // SALESPERSON COMPONENTS
-import { SalespersonDashboard } from '../salesperson_dashboard/salesperson-dashboard';import { AssignedLeads } from '../salesperson_dashboard/assigned-leads/assigned-leads';
+import { SalespersonDashboard } from '../salesperson_dashboard/salesperson-dashboard';
+import { AssignedLeads } from '../salesperson_dashboard/assigned-leads/assigned-leads';
 import { SalespersonDeals } from '../salesperson_dashboard/deals/deals';
 import { SalespersonCustomers } from '../salesperson_dashboard/customers/customers';
 import { SalespersonFollowups } from '../salesperson_dashboard/followups/followups';
@@ -25,6 +27,7 @@ import { CustomerSupport } from '../Customer/support/support';
 
 export const routes: Routes = [
 
+  // COMMON
   { path: '', component: Welcome },
   { path: 'access/:role', component: Access },
 
@@ -60,6 +63,7 @@ export const routes: Routes = [
   { path: 'support-dashboard', component: Support },
   { path: 'lead-enquiry', component: Leads },
 
+  // FALLBACK
   { path: '**', redirectTo: '' }
 
 ];

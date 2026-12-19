@@ -16,7 +16,10 @@ import java.util.*;
 
 @RestController
 @RequestMapping("/api/enquiries")
-@CrossOrigin(origins = "http://localhost:4200")
+@CrossOrigin(
+        origins = "http://localhost:4200",
+        allowCredentials = "true"
+)
 public class EnquiryController {
 
     private final LeadRepository leadRepository;

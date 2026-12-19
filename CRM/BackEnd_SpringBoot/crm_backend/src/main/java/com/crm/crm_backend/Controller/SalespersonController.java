@@ -12,9 +12,14 @@ import com.crm.crm_backend.Repository.FollowUpRepository;
 import com.crm.crm_backend.Repository.LeadRepository;
 import com.crm.crm_backend.Repository.UserRepository;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -22,7 +27,10 @@ import java.util.*;
 
 @RestController
 @RequestMapping("/api/salesperson")
-@CrossOrigin(origins = "http://localhost:4200")
+@CrossOrigin(
+        origins = "http://localhost:4200",
+        allowCredentials = "true"
+)
 public class SalespersonController {
 
     private final LeadRepository leadRepository;
@@ -42,47 +50,102 @@ public class SalespersonController {
         this.followUpRepository = followUpRepository;
     }
 
+    // VERIFY LOGGED-IN SALESPERSON
     private User getSalesperson(Long id) {
-        User user = userRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Salesperson not found"));
 
-        if (user.getRole() != Role.SALES) {
-            throw new RuntimeException("Invalid salesperson account");
+        Authentication auth = SecurityContextHolder
+                .getContext()
+                .getAuthentication();
+
+        System.out.println("========== SALESPERSON DEBUG ==========");
+        System.out.println("Requested ID: " + id);
+        System.out.println("Authentication: " + auth);
+        System.out.println("Authenticated: " +
+                (auth != null && auth.isAuthenticated()));
+
+        if (auth != null) {
+            System.out.println("Logged-in username: " + auth.getName());
+            System.out.println("Authorities: " + auth.getAuthorities());
         }
 
-        return user;
+        System.out.println("=======================================");
+
+        if (auth == null ||
+                !auth.isAuthenticated() ||
+                "anonymousUser".equals(auth.getPrincipal())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Please log in"
+            );
+        }
+
+        User loggedInUser = userRepository
+                .findByEmail(auth.getName())
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.UNAUTHORIZED,
+                                "Account not found"
+                        ));
+
+        if (loggedInUser.getRole() != Role.SALES) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Salesperson access required"
+            );
+        }
+
+        if (!loggedInUser.getId().equals(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "You cannot access another salesperson's data"
+            );
+        }
+
+        return loggedInUser;
     }
 
+    // GET ASSIGNED LEAD
     private Lead getAssignedLead(Long leadId, Long salespersonId) {
+
         Lead lead = leadRepository.findById(leadId)
                 .orElseThrow(() ->
                         new RuntimeException("Enquiry not found"));
 
         if (lead.getSalesperson() == null ||
                 !lead.getSalesperson().getId().equals(salespersonId)) {
+
             throw new RuntimeException(
-                    "This enquiry is not assigned to you");
+                    "This enquiry is not assigned to you"
+            );
         }
 
         return lead;
     }
 
-    private FollowUp getOwnedFollowUp(Long followUpId, Long salespersonId) {
+    // GET OWNED FOLLOW-UP
+    private FollowUp getOwnedFollowUp(
+            Long followUpId,
+            Long salespersonId) {
+
         FollowUp followUp = followUpRepository.findById(followUpId)
                 .orElseThrow(() ->
                         new RuntimeException("Follow-up not found"));
 
         if (followUp.getSalesperson() == null ||
                 !followUp.getSalesperson().getId().equals(salespersonId)) {
+
             throw new RuntimeException(
-                    "You cannot access this follow-up");
+                    "You cannot access this follow-up"
+            );
         }
 
         return followUp;
     }
 
+    // CONVERT FOLLOW-UP TO MAP
     private Map<String, Object> followUpToMap(FollowUp followUp) {
+
         Map<String, Object> map = new LinkedHashMap<>();
 
         map.put("id", followUp.getId());
@@ -100,13 +163,16 @@ public class SalespersonController {
     // GET ASSIGNED ENQUIRIES
     @GetMapping("/{id}/enquiries")
     @Transactional(readOnly = true)
-    public ResponseEntity<?> getAssignedEnquiries(@PathVariable Long id) {
+    public ResponseEntity<?> getAssignedEnquiries(
+            @PathVariable Long id) {
+
         try {
             getSalesperson(id);
 
             List<Map<String, Object>> result = new ArrayList<>();
 
             for (Lead lead : leadRepository.findBySalespersonId(id)) {
+
                 Map<String, Object> map = new LinkedHashMap<>();
 
                 map.put("id", lead.getId());
@@ -138,13 +204,16 @@ public class SalespersonController {
     // GET ASSIGNED DEALS
     @GetMapping("/{id}/deals")
     @Transactional(readOnly = true)
-    public ResponseEntity<?> getAssignedDeals(@PathVariable Long id) {
+    public ResponseEntity<?> getAssignedDeals(
+            @PathVariable Long id) {
+
         try {
             getSalesperson(id);
 
             List<Map<String, Object>> result = new ArrayList<>();
 
             for (Deal deal : dealRepository.findBySalespersonId(id)) {
+
                 Map<String, Object> map = new LinkedHashMap<>();
 
                 map.put("id", deal.getId());
@@ -170,7 +239,9 @@ public class SalespersonController {
     // SALESPERSON DASHBOARD SUMMARY
     @GetMapping("/{id}/summary")
     @Transactional(readOnly = true)
-    public ResponseEntity<?> getSummary(@PathVariable Long id) {
+    public ResponseEntity<?> getSummary(
+            @PathVariable Long id) {
+
         try {
             getSalesperson(id);
 
@@ -181,8 +252,9 @@ public class SalespersonController {
                     dealRepository.findBySalespersonId(id);
 
             long newEnquiries = enquiries.stream()
-                    .filter(e -> "NEW".equalsIgnoreCase(e.getStatus())
-                            || "PENDING".equalsIgnoreCase(e.getStatus()))
+                    .filter(e ->
+                            "NEW".equalsIgnoreCase(e.getStatus()) ||
+                                    "PENDING".equalsIgnoreCase(e.getStatus()))
                     .count();
 
             long inProgressEnquiries = enquiries.stream()
@@ -190,22 +262,25 @@ public class SalespersonController {
                         String status = e.getStatus() == null
                                 ? "" : e.getStatus().toUpperCase();
 
-                        return status.equals("IN_PROGRESS")
-                                || status.equals("CONTACTED")
-                                || status.equals("QUALIFIED");
+                        return status.equals("IN_PROGRESS") ||
+                                status.equals("CONTACTED") ||
+                                status.equals("QUALIFIED");
                     })
                     .count();
 
             long openDeals = deals.stream()
-                    .filter(d -> "OPEN".equalsIgnoreCase(d.getStatus()))
+                    .filter(d ->
+                            "OPEN".equalsIgnoreCase(d.getStatus()))
                     .count();
 
             long wonDeals = deals.stream()
-                    .filter(d -> "WON".equalsIgnoreCase(d.getStatus()))
+                    .filter(d ->
+                            "WON".equalsIgnoreCase(d.getStatus()))
                     .count();
 
             BigDecimal revenue = deals.stream()
-                    .filter(d -> "WON".equalsIgnoreCase(d.getStatus()))
+                    .filter(d ->
+                            "WON".equalsIgnoreCase(d.getStatus()))
                     .map(d -> d.getAmount() == null
                             ? BigDecimal.ZERO : d.getAmount())
                     .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -231,7 +306,9 @@ public class SalespersonController {
     // GET SALESPERSON FOLLOW-UPS
     @GetMapping("/{id}/followups")
     @Transactional(readOnly = true)
-    public ResponseEntity<?> getFollowUps(@PathVariable Long id) {
+    public ResponseEntity<?> getFollowUps(
+            @PathVariable Long id) {
+
         try {
             getSalesperson(id);
 
@@ -240,6 +317,7 @@ public class SalespersonController {
             for (FollowUp followUp :
                     followUpRepository
                             .findBySalespersonIdOrderByFollowUpDateAsc(id)) {
+
                 result.add(followUpToMap(followUp));
             }
 
@@ -267,17 +345,24 @@ public class SalespersonController {
 
             if (data.get("followUpDate") == null ||
                     data.get("followUpDate").toString().isBlank()) {
-                throw new RuntimeException("Follow-up date is required");
+
+                throw new RuntimeException(
+                        "Follow-up date is required");
             }
 
             FollowUp followUp = new FollowUp();
+
             followUp.setLead(lead);
             followUp.setSalesperson(salesperson);
+
             followUp.setFollowUpDate(
-                    LocalDate.parse(data.get("followUpDate").toString()));
+                    LocalDate.parse(
+                            data.get("followUpDate").toString()));
+
             followUp.setNotes(
                     data.get("notes") == null
                             ? "" : data.get("notes").toString());
+
             followUp.setStatus("PENDING");
 
             FollowUp saved = followUpRepository.save(followUp);
@@ -286,10 +371,12 @@ public class SalespersonController {
 
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest()
-                    .body(Map.of("message",
+                    .body(Map.of(
+                            "message",
                             e.getMessage() == null
                                     ? "Unable to add follow-up"
-                                    : e.getMessage()));
+                                    : e.getMessage()
+                    ));
         }
     }
 
@@ -308,7 +395,8 @@ public class SalespersonController {
 
             if (data.containsKey("followUpDate")) {
                 followUp.setFollowUpDate(
-                        LocalDate.parse(data.get("followUpDate").toString()));
+                        LocalDate.parse(
+                                data.get("followUpDate").toString()));
             }
 
             if (data.containsKey("notes")) {
@@ -323,7 +411,9 @@ public class SalespersonController {
 
                 if (!status.equals("PENDING") &&
                         !status.equals("COMPLETED")) {
-                    throw new RuntimeException("Invalid follow-up status");
+
+                    throw new RuntimeException(
+                            "Invalid follow-up status");
                 }
 
                 followUp.setStatus(status);

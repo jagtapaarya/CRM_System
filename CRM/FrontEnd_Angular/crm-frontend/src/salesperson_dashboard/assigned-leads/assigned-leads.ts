@@ -2,12 +2,20 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+
+import { of } from 'rxjs';
+import { catchError, timeout } from 'rxjs/operators';
+
 import { UserService } from '../../app/service/user.service';
 
 @Component({
-  selector: 'app-assigned-leads',
+  selector: 'app-sales-assigned-leads',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive],
+  imports: [
+    CommonModule,
+    RouterLink,
+    RouterLinkActive
+  ],
   templateUrl: './assigned-leads.html',
   styleUrl: './assigned-leads.css'
 })
@@ -29,7 +37,7 @@ export class AssignedLeads implements OnInit {
   loadEnquiries(): void {
 
     if (!this.salespersonId || isNaN(this.salespersonId)) {
-      this.errorMessage = 'Please log in again.';
+      this.errorMessage = 'Salesperson ID not found. Please log in again.';
       this.loading = false;
       return;
     }
@@ -38,13 +46,34 @@ export class AssignedLeads implements OnInit {
     this.errorMessage = '';
 
     this.userService.getAssignedEnquiries(this.salespersonId)
+      .pipe(
+        timeout(15000),
+        catchError((error: any) => {
+          console.error('Assigned enquiries API error:', error);
+          this.errorMessage = 'Unable to load assigned enquiries. Please try again.';
+          return of(null);
+        })
+      )
       .subscribe({
-        next: (data) => {
-          this.enquiries = data || [];
+        next: (result: any) => {
+
+          console.log('Assigned enquiries response:', result);
+
+          if (Array.isArray(result)) {
+            this.enquiries = result;
+          } else {
+            this.enquiries = [];
+
+            if (result !== null) {
+              this.errorMessage = 'Unexpected response received from the server.';
+            }
+          }
+
+          console.log('Enquiries displayed:', this.enquiries);
           this.loading = false;
         },
-        error: (err) => {
-          console.error(err);
+        error: (error: any) => {
+          console.error('Loading error:', error);
           this.errorMessage = 'Unable to load assigned enquiries.';
           this.loading = false;
         }
@@ -60,6 +89,7 @@ export class AssignedLeads implements OnInit {
     localStorage.removeItem('userName');
     localStorage.removeItem('userEmail');
     localStorage.removeItem('userRole');
+
     window.location.href = '/';
   }
 }

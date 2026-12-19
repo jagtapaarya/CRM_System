@@ -65,7 +65,6 @@
 
   </aside>
 
-
   <!-- Main Dashboard -->
   <main class="main-content">
 
@@ -81,18 +80,15 @@
       </button>
     </div>
 
-
     <!-- Error Message -->
     <div class="error-message" *ngIf="errorMessage">
       {{ errorMessage }}
     </div>
 
-
     <!-- Loading -->
     <div class="loading" *ngIf="loading">
       Loading your dashboard...
     </div>
-
 
     <!-- Dashboard Content -->
     <ng-container *ngIf="!loading">
@@ -134,12 +130,11 @@
           <div class="stat-icon">₹</div>
           <p>Total Revenue</p>
           <h2>
-            {{ summary.totalRevenue || 0 | currency:'INR':'symbol':'1.0-0' }}
+            {{ (summary.totalRevenue || 0) | currency:'INR':'symbol':'1.0-0' }}
           </h2>
         </div>
 
       </div>
-
 
       <!-- Assigned Enquiries -->
       <section class="content-card">
@@ -177,19 +172,19 @@
                   <strong>
                     {{ enquiry.leadName || enquiry.customerName || 'N/A' }}
                   </strong>
-                  <small>{{ enquiry.email }}</small>
+                  <small>{{ enquiry.email || 'N/A' }}</small>
                 </td>
 
                 <td>
-                  {{ enquiry.productServiceName || enquiry.productName || 'N/A' }}
+                  {{ enquiry.requirements || enquiry.productServiceName || enquiry.productName || 'N/A' }}
                 </td>
 
                 <td>{{ enquiry.phone || 'N/A' }}</td>
 
-                <td>{{ enquiry.quantity || 'N/A' }}</td>
+                <td>{{ enquiry.quantity ?? 'N/A' }}</td>
 
                 <td>
-                  {{ enquiry.estimatedBudget
+                  {{ enquiry.estimatedBudget != null
                     ? (enquiry.estimatedBudget | currency:'INR':'symbol':'1.0-0')
                     : 'N/A' }}
                 </td>
@@ -215,7 +210,6 @@
         </div>
 
       </section>
-
 
       <!-- Recent Deals -->
       <section class="content-card">
