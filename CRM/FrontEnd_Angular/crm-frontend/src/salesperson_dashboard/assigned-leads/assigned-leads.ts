@@ -1,21 +1,16 @@
-
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import { of } from 'rxjs';
-import { catchError, timeout } from 'rxjs/operators';
+import { catchError, timeout, finalize } from 'rxjs/operators';
 
 import { UserService } from '../../app/service/user.service';
 
 @Component({
   selector: 'app-sales-assigned-leads',
   standalone: true,
-  imports: [
-    CommonModule,
-    RouterLink,
-    RouterLinkActive
-  ],
+  imports: [CommonModule, RouterLink, RouterLinkActive],
   templateUrl: './assigned-leads.html',
   styleUrl: './assigned-leads.css'
 })
@@ -25,17 +20,19 @@ export class AssignedLeads implements OnInit {
   salespersonId = Number(localStorage.getItem('userId'));
 
   enquiries: any[] = [];
-  loading = true;
+  loading = false;
   errorMessage = '';
 
-  constructor(private userService: UserService) {}
+  constructor(
+    private userService: UserService,
+    private cdr: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.loadEnquiries();
   }
 
   loadEnquiries(): void {
-
     if (!this.salespersonId || isNaN(this.salespersonId)) {
       this.errorMessage = 'Salesperson ID not found. Please log in again.';
       this.loading = false;
@@ -51,31 +48,24 @@ export class AssignedLeads implements OnInit {
         catchError((error: any) => {
           console.error('Assigned enquiries API error:', error);
           this.errorMessage = 'Unable to load assigned enquiries. Please try again.';
-          return of(null);
+          return of([]);
+        }),
+        finalize(() => {
+          this.loading = false;
+          this.cdr.detectChanges();
         })
       )
       .subscribe({
         next: (result: any) => {
-
           console.log('Assigned enquiries response:', result);
 
-          if (Array.isArray(result)) {
-            this.enquiries = result;
-          } else {
-            this.enquiries = [];
+          this.enquiries = Array.isArray(result) ? result : [];
 
-            if (result !== null) {
-              this.errorMessage = 'Unexpected response received from the server.';
-            }
+          if (!Array.isArray(result)) {
+            this.errorMessage = 'Unexpected response received from the server.';
           }
 
           console.log('Enquiries displayed:', this.enquiries);
-          this.loading = false;
-        },
-        error: (error: any) => {
-          console.error('Loading error:', error);
-          this.errorMessage = 'Unable to load assigned enquiries.';
-          this.loading = false;
         }
       });
   }

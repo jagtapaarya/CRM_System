@@ -1,0 +1,226 @@
+
+<div class="lead-portal">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">C</div>
+      <div>
+        <h2>CRM Portal</h2>
+        <span>Enquiry Workspace</span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button class="about-btn" (click)="showAbout = !showAbout">
+        About Us
+      </button>
+      <button class="logout-btn" (click)="logout()">
+        Logout
+      </button>
+    </div>
+  </header>
+
+  <main class="dashboard">
+
+    <section class="welcome-section">
+      <div>
+        <h1>Welcome, {{ leadName }}!</h1>
+        <p>Submit your business enquiry and track its progress here.</p>
+      </div>
+      <div class="welcome-icon">📋</div>
+    </section>
+
+    <section class="about-panel" *ngIf="showAbout">
+      <h2>About CRM Portal</h2>
+      <p>
+        Our CRM portal helps you connect with our team and submit your
+        product or service requirements.
+      </p>
+      <p>
+        After submitting an enquiry, our sales team reviews your
+        requirements and may contact you for further information.
+        You can track the latest enquiry status from this dashboard.
+      </p>
+      <p>
+        Use this portal to submit new enquiries and view updates
+        related to your own enquiries.
+      </p>
+    </section>
+
+    <section class="status-section">
+      <div class="section-heading">
+        <div>
+          <h2>My Enquiry Updates</h2>
+          <p>Check the latest status of your submitted enquiries.</p>
+        </div>
+        <button class="refresh-btn" (click)="loadEnquiries()">
+          ↻ Refresh
+        </button>
+      </div>
+
+      <div *ngIf="loading" class="message">
+        Loading your enquiries...
+      </div>
+
+      <div *ngIf="!loading && enquiries.length === 0" class="empty-state">
+        <div class="empty-icon">📨</div>
+        <h3>No enquiries submitted yet</h3>
+        <p>Submit your first enquiry using the form below.</p>
+      </div>
+
+      <div class="enquiry-list" *ngIf="!loading && enquiries.length > 0">
+
+        <div class="enquiry-card" *ngFor="let item of enquiries">
+          <div class="enquiry-card-top">
+            <div>
+              <h3>{{ item.productServiceName }}</h3>
+              <p>{{ item.company || 'Company not provided' }}</p>
+            </div>
+
+            <span class="status-badge" [ngClass]="getStatusClass(item.status)">
+              {{ item.status || 'NEW' }}
+            </span>
+          </div>
+
+          <div class="enquiry-details">
+            <p><strong>Enquiry ID:</strong> {{ item.id }}</p>
+            <p><strong>Requirement:</strong> {{ item.requirementType }}</p>
+            <p><strong>Submitted:</strong> {{ item.createdAt ? (item.createdAt | date:'mediumDate') : '—' }}</p>
+          </div>
+
+          <div class="status-update">
+            <strong>Latest Update</strong>
+            <p>{{ getStatusMessage(item.status) }}</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="form-section">
+      <div class="section-heading">
+        <div>
+          <h2>Submit New Enquiry</h2>
+          <p>Tell us about the product or service you are looking for.</p>
+        </div>
+        <span class="form-icon">📝</span>
+      </div>
+
+      <div class="alert success" *ngIf="successMessage">
+        {{ successMessage }}
+      </div>
+
+      <div class="alert error" *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+
+      <form (ngSubmit)="submitEnquiry()" #enquiryForm="ngForm">
+
+        <h3 class="form-subheading">Personal Information</h3>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" [value]="leadName" readonly>
+          </div>
+
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" [value]="email" readonly>
+          </div>
+
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="text" [value]="phone" readonly>
+          </div>
+
+          <div class="form-group">
+            <label>Company Name</label>
+            <input
+              type="text"
+              name="company"
+              [(ngModel)]="enquiry.company"
+              placeholder="Enter company name">
+          </div>
+        </div>
+
+        <h3 class="form-subheading">Enquiry Requirements</h3>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Requirement Type *</label>
+            <select
+              name="requirementType"
+              [(ngModel)]="enquiry.requirementType"
+              required>
+              <option value="">Select requirement type</option>
+              <option value="Product">Product</option>
+              <option value="Service">Service</option>
+              <option value="Both">Both</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Product / Service Name *</label>
+            <input
+              type="text"
+              name="productServiceName"
+              [(ngModel)]="enquiry.productServiceName"
+              placeholder="Enter product or service name"
+              required>
+          </div>
+
+          <div class="form-group">
+            <label>Quantity</label>
+            <input
+              type="number"
+              name="quantity"
+              min="1"
+              [(ngModel)]="enquiry.quantity"
+              placeholder="Enter quantity">
+          </div>
+
+          <div class="form-group">
+            <label>Estimated Budget (₹)</label>
+            <input
+              type="number"
+              name="estimatedBudget"
+              min="0"
+              [(ngModel)]="enquiry.estimatedBudget"
+              placeholder="Enter estimated budget">
+          </div>
+
+          <div class="form-group">
+            <label>Expected Purchase Date</label>
+            <input
+              type="date"
+              name="expectedPurchaseDate"
+              [(ngModel)]="enquiry.expectedPurchaseDate">
+          </div>
+        </div>
+
+        <div class="form-group full-width">
+          <label>Describe Your Requirements *</label>
+          <textarea
+            name="requirements"
+            [(ngModel)]="enquiry.requirements"
+            rows="5"
+            placeholder="Explain your requirements in detail..."
+            required></textarea>
+        </div>
+
+        <div class="form-footer">
+          <p>* Required fields</p>
+          <button
+            type="submit"
+            class="submit-btn"
+            [disabled]="submitting || enquiryForm.invalid">
+            {{ submitting ? 'Submitting...' : 'Submit Enquiry' }}
+          </button>
+        </div>
+
+      </form>
+    </section>
+
+  </main>
+</div>

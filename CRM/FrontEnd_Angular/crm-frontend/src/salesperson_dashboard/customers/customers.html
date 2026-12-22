@@ -1,6 +1,7 @@
 
 <div class="salesperson-layout">
 
+  <!-- SIDEBAR -->
   <aside class="sidebar">
 
     <div class="brand">
@@ -23,49 +24,66 @@
 
     <nav class="navigation">
 
-      <a routerLink="/sales-dashboard">
+      <a routerLink="/sales-dashboard"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{exact: true}">
         <span>▦</span> Dashboard
       </a>
 
-      <a routerLink="/sales-assigned-leads">
+      <a routerLink="/sales-assigned-leads"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{exact: true}">
         <span>👥</span> Assigned Leads
       </a>
 
-      <a routerLink="/sales-deals">
+      <a routerLink="/sales-deals"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{exact: true}">
         <span>💼</span> Deals
       </a>
 
-      <a routerLink="/sales-customers" routerLinkActive="active">
+      <a routerLink="/sales-customers"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{exact: true}">
         <span>👤</span> Customers
       </a>
 
-      <a routerLink="/sales-followups">
+      <a routerLink="/sales-followups"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{exact: true}">
         <span>📅</span> Follow-ups
       </a>
 
     </nav>
 
-    <button class="logout-btn" (click)="logout()">
+    <button type="button" class="logout-btn" (click)="logout()">
       ↪ Logout
     </button>
 
   </aside>
 
-
+  <!-- MAIN CONTENT -->
   <main class="main-content">
 
+    <!-- HEADER -->
     <div class="top-header">
+
       <div>
         <h1>My Customers</h1>
         <p>View customers associated with your assigned deals.</p>
       </div>
 
-      <button class="refresh-btn" (click)="loadCustomers()">
+      <button
+        type="button"
+        class="refresh-btn"
+        (click)="loadCustomers()"
+        [disabled]="loading">
         ↻ Refresh
       </button>
+
     </div>
 
-
+    <!-- STATISTICS -->
     <div class="stats-grid">
 
       <div class="stat-card blue">
@@ -77,7 +95,7 @@
       <div class="stat-card green">
         <div class="stat-icon">✓</div>
         <p>Customers with Won Deals</p>
-        <h2>{{ customers.filter(c => c.wonDeals > 0).length }}</h2>
+        <h2>{{ customersWithWonDeals }}</h2>
       </div>
 
       <div class="stat-card purple">
@@ -88,17 +106,18 @@
 
     </div>
 
-
+    <!-- ERROR -->
     <div class="error-message" *ngIf="errorMessage">
       {{ errorMessage }}
     </div>
 
+    <!-- LOADING -->
     <div class="loading" *ngIf="loading">
       Loading your customers...
     </div>
 
-
-    <section class="content-card" *ngIf="!loading">
+    <!-- CUSTOMER RECORDS -->
+    <section class="content-card">
 
       <div class="section-header">
         <div>
@@ -147,7 +166,7 @@
 
             </tr>
 
-            <tr *ngIf="customers.length === 0">
+            <tr *ngIf="!loading && customers.length === 0">
               <td colspan="7" class="empty-state">
                 No customers are associated with your deals yet.
               </td>

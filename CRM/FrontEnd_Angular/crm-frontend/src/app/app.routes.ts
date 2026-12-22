@@ -1,9 +1,11 @@
 
 import { Routes } from '@angular/router';
 
+// COMMON COMPONENTS
 import { Welcome } from './pages/welcome/welcome';
 import { Access } from './pages/access/access';
 
+// ADMIN COMPONENTS
 import { AdminLayout } from '../layout/admin-layout/admin-layout';
 import { Dashboard } from './pages/dashboard/dashboard';
 import { Leads } from './pages/leads/leads';
@@ -11,6 +13,9 @@ import { Contacts } from './pages/contacts/contacts';
 import { Sales } from './pages/sales/sales';
 import { Support } from './pages/support/support';
 import { Reports } from './pages/reports/reports';
+
+// LEAD USER COMPONENT
+import { Lead } from '../lead/lead';
 
 // SALESPERSON COMPONENTS
 import { SalespersonDashboard } from '../salesperson_dashboard/salesperson-dashboard';
@@ -25,45 +30,112 @@ import { Profile } from '../Customer/profile/profile';
 import { Purchases } from '../Customer/purchases/purchases';
 import { CustomerSupport } from '../Customer/support/support';
 
+
 export const routes: Routes = [
 
   // COMMON
-  { path: '', component: Welcome },
-  { path: 'access/:role', component: Access },
+  {
+    path: '',
+    component: Welcome
+  },
+  {
+    path: 'access/:role',
+    component: Access
+  },
 
   // ADMIN
   {
     path: 'admin',
     component: AdminLayout,
     children: [
-      { path: 'dashboard', component: Dashboard },
-      { path: 'leads', component: Leads },
-      { path: 'contacts', component: Contacts },
-      { path: 'sales', component: Sales },
-      { path: 'support', component: Support },
-      { path: 'reports', component: Reports },
-      { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
+      {
+        path: 'dashboard',
+        component: Dashboard
+      },
+      {
+        path: 'leads',
+        component: Leads
+      },
+      {
+        path: 'contacts',
+        component: Contacts
+      },
+      {
+        path: 'sales',
+        component: Sales
+      },
+      {
+        path: 'support',
+        component: Support
+      },
+      {
+        path: 'reports',
+        component: Reports
+      },
+      {
+        path: '',
+        redirectTo: 'dashboard',
+        pathMatch: 'full'
+      }
     ]
   },
 
   // CUSTOMER
-  { path: 'customer-dashboard', component: Customer },
-  { path: 'customer-profile', component: Profile },
-  { path: 'customer-purchases', component: Purchases },
-  { path: 'customer-support', component: CustomerSupport },
+  {
+    path: 'customer-dashboard',
+    component: Customer
+  },
+  {
+    path: 'customer-profile',
+    component: Profile
+  },
+  {
+    path: 'customer-purchases',
+    component: Purchases
+  },
+  {
+    path: 'customer-support',
+    component: CustomerSupport
+  },
 
   // SALESPERSON
-  { path: 'sales-dashboard', component: SalespersonDashboard },
-  { path: 'sales-assigned-leads', component: AssignedLeads },
-  { path: 'sales-deals', component: SalespersonDeals },
-  { path: 'sales-customers', component: SalespersonCustomers },
-  { path: 'sales-followups', component: SalespersonFollowups },
+  {
+    path: 'sales-dashboard',
+    component: SalespersonDashboard
+  },
+  {
+    path: 'sales-assigned-leads',
+    component: AssignedLeads
+  },
+  {
+    path: 'sales-deals',
+    component: SalespersonDeals
+  },
+  {
+    path: 'sales-customers',
+    component: SalespersonCustomers
+  },
+  {
+    path: 'sales-followups',
+    component: SalespersonFollowups
+  },
 
-  // EXISTING ROUTES
-  { path: 'support-dashboard', component: Support },
-  { path: 'lead-enquiry', component: Leads },
+  // SUPPORT
+  {
+    path: 'support-dashboard',
+    component: Support
+  },
+
+  // LEAD USER PORTAL
+  {
+    path: 'lead-enquiry',
+    component: Lead
+  },
 
   // FALLBACK
-  { path: '**', redirectTo: '' }
+  {
+    path: '**',
+    redirectTo: ''
+  }
 
 ];

@@ -3,104 +3,69 @@
   <!-- SIDEBAR -->
   <aside class="sidebar">
 
-    <!-- BRAND -->
     <div class="brand">
       <div class="brand-icon">C</div>
-
       <div>
         <h2>CRM Portal</h2>
         <span>Sales Workspace</span>
       </div>
     </div>
 
-    <!-- PROFILE -->
     <div class="profile-card">
-
       <div class="avatar">
         {{ salespersonName.charAt(0).toUpperCase() }}
       </div>
-
       <div>
         <h3>{{ salespersonName }}</h3>
         <span>Salesperson</span>
       </div>
-
     </div>
 
-    <!-- NAVIGATION -->
     <nav class="navigation">
 
-      <a
-        routerLink="/sales-dashboard"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }">
-
-        <span>▦</span>
-        Dashboard
-
+      <a routerLink="/sales-dashboard"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }">
+        <span>▦</span> Dashboard
       </a>
 
-      <a
-        routerLink="/sales-assigned-leads"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }">
-
-        <span>👥</span>
-        Assigned Leads
-
+      <a routerLink="/sales-assigned-leads"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }">
+        <span>👥</span> Assigned Leads
       </a>
 
-      <a
-        routerLink="/sales-deals"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }">
-
-        <span>💼</span>
-        Deals
-
+      <a routerLink="/sales-deals"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }">
+        <span>💼</span> Deals
       </a>
 
-      <a
-        routerLink="/sales-customers"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }">
-
-        <span>👤</span>
-        Customers
-
+      <a routerLink="/sales-customers"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }">
+        <span>👤</span> Customers
       </a>
 
-      <a
-        routerLink="/sales-followups"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }">
-
-        <span>📅</span>
-        Follow-ups
-
+      <a routerLink="/sales-followups"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }">
+        <span>📅</span> Follow-ups
       </a>
 
     </nav>
 
-    <!-- LOGOUT -->
-    <button
-      type="button"
-      class="logout-btn"
-      (click)="logout()">
-
+    <button type="button" class="logout-btn" (click)="logout()">
       ↪ Logout
-
     </button>
 
   </aside>
 
-
   <!-- MAIN CONTENT -->
   <main class="main-content">
 
-    <!-- PAGE HEADER -->
+    <!-- HEADER -->
     <div class="top-header">
-
       <div>
         <h1>Assigned Leads</h1>
         <p>Manage enquiries assigned to you.</p>
@@ -109,69 +74,41 @@
       <button
         type="button"
         class="refresh-btn"
-        (click)="loadEnquiries()">
-
+        (click)="loadEnquiries()"
+        [disabled]="loading">
         ↻ Refresh
-
       </button>
-
     </div>
 
-
-    <!-- SUMMARY CARD -->
+    <!-- SUMMARY -->
     <div class="summary-card">
-
       <p>Total Assigned Enquiries</p>
-
       <h2>{{ enquiries.length }}</h2>
-
     </div>
 
-
-    <!-- ERROR MESSAGE -->
-    <div
-      class="error-message"
-      *ngIf="errorMessage">
-
+    <!-- ERROR -->
+    <div class="error-message" *ngIf="errorMessage">
       {{ errorMessage }}
-
     </div>
-
 
     <!-- LOADING -->
-    <div
-      class="loading"
-      *ngIf="loading">
-
+    <div class="loading" *ngIf="loading">
       Loading assigned enquiries...
-
     </div>
 
+    <!-- ENQUIRIES TABLE -->
+    <section class="content-card">
 
-    <!-- ASSIGNED ENQUIRIES -->
-    <section
-      class="content-card"
-      *ngIf="!loading">
-
-      <!-- SECTION HEADER -->
       <div class="section-header">
-
         <div>
           <h2>My Enquiries</h2>
-
-          <p>
-            Enquiries assigned to your account.
-          </p>
+          <p>Enquiries assigned to your account.</p>
         </div>
-
       </div>
 
-
-      <!-- TABLE -->
       <div class="table-wrapper">
 
         <table>
-
           <thead>
             <tr>
               <th>Lead / Customer</th>
@@ -185,117 +122,67 @@
             </tr>
           </thead>
 
-
           <tbody>
 
             <tr *ngFor="let item of enquiries">
 
-              <!-- LEAD -->
               <td>
-
                 <strong>
-                  {{
-                    item.leadName ||
-                    item.customerName ||
-                    'N/A'
-                  }}
+                  {{ item.leadName || item.customerName || 'N/A' }}
                 </strong>
-
-                <small>
-                  {{ item.company || 'Individual' }}
-                </small>
-
+                <small>{{ item.company || 'Individual' }}</small>
               </td>
 
-
-              <!-- CONTACT -->
               <td>
-
                 {{ item.phone || 'N/A' }}
-
-                <small>
-                  {{ item.email }}
-                </small>
-
+                <small>{{ item.email || 'N/A' }}</small>
               </td>
 
-
-              <!-- PRODUCT -->
               <td>
                 {{ item.productServiceName || 'N/A' }}
               </td>
 
-
-              <!-- REQUIREMENTS -->
               <td>
                 {{ item.requirements || 'N/A' }}
               </td>
 
-
-              <!-- QUANTITY -->
               <td>
-                {{ item.quantity || 'N/A' }}
+                {{ item.quantity ?? 'N/A' }}
               </td>
 
-
-              <!-- BUDGET -->
               <td>
-
                 {{
-                  item.estimatedBudget
-                    ? (
-                        item.estimatedBudget |
-                        currency:'INR':'symbol':'1.0-0'
-                      )
+                  item.estimatedBudget != null
+                    ? (item.estimatedBudget | currency:'INR':'symbol':'1.0-0')
                     : 'N/A'
                 }}
-
               </td>
 
-
-              <!-- EXPECTED DATE -->
               <td>
                 {{ item.expectedPurchaseDate || 'N/A' }}
               </td>
 
-
-              <!-- STATUS -->
               <td>
-
                 <span
                   class="status"
                   [ngClass]="getStatusClass(item.status)">
-
                   {{ item.status || 'NEW' }}
-
                 </span>
-
               </td>
 
             </tr>
 
-
-            <!-- NO DATA -->
-            <tr *ngIf="enquiries.length === 0">
-
-              <td
-                colspan="8"
-                class="empty-state">
-
+            <tr *ngIf="!loading && enquiries.length === 0">
+              <td colspan="8" class="empty-state">
                 No enquiries have been assigned to you yet.
-
               </td>
-
             </tr>
 
           </tbody>
-
         </table>
 
       </div>
-
     </section>
 
   </main>
-
 </div>

@@ -12,6 +12,7 @@ import { UserService } from '../../service/user.service';
   styleUrl: './access.css'
 })
 export class Access {
+
   role = '';
   isRegister = true;
 
@@ -45,6 +46,10 @@ export class Access {
     }
   }
 
+  // =====================================
+  // CUSTOMER REGISTRATION
+  // =====================================
+
   register() {
     this.message = '';
     this.error = '';
@@ -52,18 +57,24 @@ export class Access {
     this.userService.register({
       name: this.name,
       email: this.email,
-      password: this.password
+      password: this.password,
+      phone: this.phone
     }).subscribe({
       next: (response: any) => {
-        this.message = response.message;
+        this.message = response.message || 'Registration successful!';
         this.isRegister = false;
         this.password = '';
       },
       error: (err: any) => {
-        this.error = err.error?.message || 'Registration failed.';
+        this.error =
+          err.error?.message || 'Registration failed.';
       }
     });
   }
+
+  // =====================================
+  // LEAD REGISTRATION
+  // =====================================
 
   registerLead() {
     this.message = '';
@@ -72,18 +83,26 @@ export class Access {
     this.userService.registerLead({
       name: this.name,
       email: this.email,
-      password: this.password
+      password: this.password,
+      phone: this.phone
     }).subscribe({
       next: (response: any) => {
-        this.message = response.message;
+        this.message =
+          response.message || 'Lead registration successful!';
+
         this.isRegister = false;
         this.password = '';
       },
       error: (err: any) => {
-        this.error = err.error?.message || 'Lead registration failed.';
+        this.error =
+          err.error?.message || 'Lead registration failed.';
       }
     });
   }
+
+  // =====================================
+  // ADMIN REGISTRATION
+  // =====================================
 
   registerAdmin() {
     this.message = '';
@@ -96,7 +115,9 @@ export class Access {
       ownerCode: this.ownerCode
     }).subscribe({
       next: (response: any) => {
-        this.message = response.message;
+        this.message =
+          response.message || 'Admin registration successful!';
+
         this.isRegister = false;
         this.password = '';
         this.ownerCode = '';
@@ -107,6 +128,10 @@ export class Access {
       }
     });
   }
+
+  // =====================================
+  // SALESPERSON REGISTRATION
+  // =====================================
 
   registerSalesperson() {
     this.message = '';
@@ -120,9 +145,10 @@ export class Access {
       registrationCode: this.registrationCode
     }).subscribe({
       next: (response: any) => {
-        this.message = response.message;
-        this.isRegister = false;
+        this.message =
+          response.message || 'Salesperson registration successful!';
 
+        this.isRegister = false;
         this.password = '';
         this.registrationCode = '';
       },
@@ -133,6 +159,10 @@ export class Access {
     });
   }
 
+  // =====================================
+  // LOGIN
+  // =====================================
+
   login() {
     this.message = '';
     this.error = '';
@@ -142,26 +172,49 @@ export class Access {
       password: this.password
     }).subscribe({
       next: (response: any) => {
+
         const userRole = (response.role || '').toUpperCase();
 
+        // Check whether selected role matches account role
         if (userRole !== this.role) {
           this.error =
             'You are not authorized to log in with this role.';
           return;
         }
 
-        localStorage.setItem('userId', String(response.id));
-        localStorage.setItem('userName', response.name || '');
+        // Save logged-in user information
+        localStorage.setItem(
+          'userId',
+          String(response.id)
+        );
+
+        localStorage.setItem(
+          'userName',
+          response.name || ''
+        );
+
         localStorage.setItem(
           'userEmail',
           response.email || this.email
         );
-        localStorage.setItem('userRole', userRole);
+
+        // Save phone number
+        localStorage.setItem(
+          'userPhone',
+          response.phone || ''
+        );
+
+        localStorage.setItem(
+          'userRole',
+          userRole
+        );
 
         this.message =
-          'Login successful! Welcome ' + response.name;
+          'Login successful! Welcome ' + (response.name || '');
 
+        // Navigate according to user role
         switch (userRole) {
+
           case 'ADMIN':
             this.router.navigate(['/admin/dashboard']);
             break;
@@ -186,9 +239,12 @@ export class Access {
             this.error = 'Invalid user role.';
         }
       },
+
       error: (err: any) => {
-        this.error = err.error?.message || 'Login failed.';
+        this.error =
+          err.error?.message || 'Login failed.';
       }
     });
   }
+
 }

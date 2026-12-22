@@ -1,4 +1,3 @@
-
 package com.crm.crm_backend.Controller;
 
 import com.crm.crm_backend.Entity.Deal;
@@ -57,19 +56,6 @@ public class SalespersonController {
                 .getContext()
                 .getAuthentication();
 
-        System.out.println("========== SALESPERSON DEBUG ==========");
-        System.out.println("Requested ID: " + id);
-        System.out.println("Authentication: " + auth);
-        System.out.println("Authenticated: " +
-                (auth != null && auth.isAuthenticated()));
-
-        if (auth != null) {
-            System.out.println("Logged-in username: " + auth.getName());
-            System.out.println("Authorities: " + auth.getAuthorities());
-        }
-
-        System.out.println("=======================================");
-
         if (auth == null ||
                 !auth.isAuthenticated() ||
                 "anonymousUser".equals(auth.getPrincipal())) {
@@ -121,6 +107,24 @@ public class SalespersonController {
         }
 
         return lead;
+    }
+
+    // GET OWNED DEAL
+    private Deal getAssignedDeal(Long dealId, Long salespersonId) {
+
+        Deal deal = dealRepository.findById(dealId)
+                .orElseThrow(() ->
+                        new RuntimeException("Deal not found"));
+
+        if (deal.getSalesperson() == null ||
+                !deal.getSalesperson().getId().equals(salespersonId)) {
+
+            throw new RuntimeException(
+                    "This deal is not assigned to you"
+            );
+        }
+
+        return deal;
     }
 
     // GET OWNED FOLLOW-UP
@@ -195,6 +199,8 @@ public class SalespersonController {
 
             return ResponseEntity.ok(result);
 
+        } catch (ResponseStatusException e) {
+            throw e;
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest()
                     .body(Map.of("message", e.getMessage()));
@@ -230,9 +236,100 @@ public class SalespersonController {
 
             return ResponseEntity.ok(result);
 
+        } catch (ResponseStatusException e) {
+            throw e;
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest()
                     .body(Map.of("message", e.getMessage()));
+        }
+    }
+
+    // UPDATE ASSIGNED DEAL
+    @PutMapping("/{id}/deals/{dealId}")
+    @Transactional
+    public ResponseEntity<?> updateAssignedDeal(
+            @PathVariable Long id,
+            @PathVariable Long dealId,
+            @RequestBody Map<String, Object> data) {
+
+        try {
+            getSalesperson(id);
+
+            Deal deal = getAssignedDeal(dealId, id);
+
+            if (data.containsKey("amount")) {
+
+                if (data.get("amount") == null) {
+                    throw new RuntimeException("Deal amount is required");
+                }
+
+                BigDecimal amount = new BigDecimal(
+                        data.get("amount").toString()
+                );
+
+                if (amount.compareTo(BigDecimal.ZERO) < 0) {
+                    throw new RuntimeException(
+                            "Amount cannot be negative"
+                    );
+                }
+
+                deal.setAmount(amount);
+            }
+
+            if (data.containsKey("status")) {
+
+                String status = data.get("status")
+                        .toString()
+                        .trim()
+                        .toUpperCase();
+
+                if (!Arrays.asList("OPEN", "WON", "LOST")
+                        .contains(status)) {
+
+                    throw new RuntimeException("Invalid deal status");
+                }
+
+                deal.setStatus(status);
+            }
+
+            if (data.containsKey("closingDate")) {
+
+                Object date = data.get("closingDate");
+
+                deal.setClosingDate(
+                        date == null || date.toString().isBlank()
+                                ? null
+                                : LocalDate.parse(date.toString())
+                );
+            }
+
+            Deal updated = dealRepository.save(deal);
+
+            Map<String, Object> response = new LinkedHashMap<>();
+
+            response.put("id", updated.getId());
+            response.put("contactId", updated.getContact().getId());
+            response.put(
+                    "customerName",
+                    updated.getContact().getCustomerName()
+            );
+            response.put("email", updated.getContact().getEmail());
+            response.put("amount", updated.getAmount());
+            response.put("status", updated.getStatus());
+            response.put("closingDate", updated.getClosingDate());
+
+            return ResponseEntity.ok(response);
+
+        } catch (ResponseStatusException e) {
+            throw e;
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of(
+                            "message",
+                            e.getMessage() == null
+                                    ? "Unable to update deal"
+                                    : e.getMessage()
+                    ));
         }
     }
 
@@ -297,6 +394,8 @@ public class SalespersonController {
 
             return ResponseEntity.ok(summary);
 
+        } catch (ResponseStatusException e) {
+            throw e;
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest()
                     .body(Map.of("message", e.getMessage()));
@@ -323,6 +422,8 @@ public class SalespersonController {
 
             return ResponseEntity.ok(result);
 
+        } catch (ResponseStatusException e) {
+            throw e;
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest()
                     .body(Map.of("message", e.getMessage()));
@@ -338,6 +439,10 @@ public class SalespersonController {
 
         try {
             User salesperson = getSalesperson(id);
+
+            if (data.get("leadId") == null) {
+                throw new RuntimeException("Please select a lead");
+            }
 
             Long leadId = Long.valueOf(data.get("leadId").toString());
 
@@ -357,11 +462,14 @@ public class SalespersonController {
 
             followUp.setFollowUpDate(
                     LocalDate.parse(
-                            data.get("followUpDate").toString()));
+                            data.get("followUpDate").toString()
+                    )
+            );
 
             followUp.setNotes(
                     data.get("notes") == null
-                            ? "" : data.get("notes").toString());
+                            ? "" : data.get("notes").toString()
+            );
 
             followUp.setStatus("PENDING");
 
@@ -369,6 +477,8 @@ public class SalespersonController {
 
             return ResponseEntity.ok(followUpToMap(saved));
 
+        } catch (ResponseStatusException e) {
+            throw e;
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest()
                     .body(Map.of(
@@ -394,19 +504,33 @@ public class SalespersonController {
             FollowUp followUp = getOwnedFollowUp(followUpId, id);
 
             if (data.containsKey("followUpDate")) {
+
+                if (data.get("followUpDate") == null ||
+                        data.get("followUpDate").toString().isBlank()) {
+
+                    throw new RuntimeException(
+                            "Follow-up date is required"
+                    );
+                }
+
                 followUp.setFollowUpDate(
                         LocalDate.parse(
-                                data.get("followUpDate").toString()));
+                                data.get("followUpDate").toString()
+                        )
+                );
             }
 
             if (data.containsKey("notes")) {
                 followUp.setNotes(
                         data.get("notes") == null
-                                ? "" : data.get("notes").toString());
+                                ? "" : data.get("notes").toString()
+                );
             }
 
             if (data.containsKey("status")) {
-                String status = data.get("status").toString()
+
+                String status = data.get("status")
+                        .toString()
                         .toUpperCase();
 
                 if (!status.equals("PENDING") &&
@@ -423,6 +547,8 @@ public class SalespersonController {
 
             return ResponseEntity.ok(followUpToMap(updated));
 
+        } catch (ResponseStatusException e) {
+            throw e;
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest()
                     .body(Map.of("message", e.getMessage()));
@@ -444,8 +570,11 @@ public class SalespersonController {
             followUpRepository.delete(followUp);
 
             return ResponseEntity.ok(
-                    Map.of("message", "Follow-up deleted successfully"));
+                    Map.of("message", "Follow-up deleted successfully")
+            );
 
+        } catch (ResponseStatusException e) {
+            throw e;
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest()
                     .body(Map.of("message", e.getMessage()));
