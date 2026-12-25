@@ -21,7 +21,9 @@ export class Lead implements OnInit {
   enquiries: any[] = [];
   loading = false;
   submitting = false;
-  showAbout = false;
+
+  showEnquiryForm = false;
+
   successMessage = '';
   errorMessage = '';
 
@@ -43,6 +45,24 @@ export class Lead implements OnInit {
 
   ngOnInit(): void {
     this.loadEnquiries();
+  }
+
+  // OPEN ABOUT US PAGE
+  openAboutUs(): void {
+    this.router.navigate(['/about-us']);
+  }
+
+  openEnquiryForm(): void {
+    this.successMessage = '';
+    this.errorMessage = '';
+    this.showEnquiryForm = true;
+  }
+
+  closeEnquiryForm(): void {
+    if (!this.submitting) {
+      this.showEnquiryForm = false;
+      this.errorMessage = '';
+    }
   }
 
   loadEnquiries(): void {
@@ -77,7 +97,12 @@ export class Lead implements OnInit {
 
     this.submitting = true;
 
-    this.userService.submitMyLeadEnquiry(this.enquiry).subscribe({
+    const payload = {
+  ...this.enquiry,
+  phone: this.phone
+};
+
+this.userService.submitMyLeadEnquiry(payload).subscribe({
       next: () => {
         this.successMessage = 'Your enquiry has been submitted successfully!';
 
@@ -92,6 +117,8 @@ export class Lead implements OnInit {
         };
 
         this.submitting = false;
+        this.showEnquiryForm = false;
+
         this.loadEnquiries();
         this.cdr.detectChanges();
       },

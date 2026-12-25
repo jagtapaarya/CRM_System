@@ -14,8 +14,10 @@ import { Sales } from './pages/sales/sales';
 import { Support } from './pages/support/support';
 import { Reports } from './pages/reports/reports';
 
-// LEAD USER COMPONENT
+// LEAD USER COMPONENTS
+// LEAD USER COMPONENTS
 import { Lead } from '../lead/lead';
+import { AboutUs } from './pages/about-us/about-us';
 
 // SALESPERSON COMPONENTS
 import { SalespersonDashboard } from '../salesperson_dashboard/salesperson-dashboard';
@@ -130,6 +132,12 @@ export const routes: Routes = [
   {
     path: 'lead-enquiry',
     component: Lead
+  },
+
+  // ABOUT US PAGE
+  {
+    path: 'about-us',
+    component: AboutUs
   },
 
   // FALLBACK
