@@ -55,11 +55,11 @@ export class Access {
     this.error = '';
 
     this.userService.register({
-      name: this.name,
-      email: this.email,
-      password: this.password,
-      phone: this.phone
-    }).subscribe({
+  name: this.name,
+  email: this.email,
+  password: this.password,
+  phone: this.phone
+}).subscribe({
       next: (response: any) => {
         this.message = response.message || 'Registration successful!';
         this.isRegister = false;

@@ -16,7 +16,6 @@
       <a routerLink="/customer-support">Support</a>
     </div>
 
-    <!-- CUSTOMER ACCOUNT -->
     <div class="customer-info">
       <span class="profile-icon">{{ customerInitials }}</span>
       <span>{{ customerName }}</span>
@@ -54,12 +53,7 @@
 
       <div class="detail">
         <label>Phone Number</label>
-        <p>Not provided</p>
-      </div>
-
-      <div class="detail">
-        <label>Company</label>
-        <p>Not provided</p>
+        <p>{{ customerPhone || 'Not provided' }}</p>
       </div>
 
       <div class="detail">

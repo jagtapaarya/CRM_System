@@ -1,1 +1,288 @@
-<h2>Reports Page</h2>
+
+<div class="reports-page">
+
+  <!-- PAGE HEADER -->
+  <div class="reports-header">
+    <div>
+      <span class="page-eyebrow">ADMINISTRATION</span>
+      <h1>Reports & Analytics</h1>
+      <p>Monitor your CRM performance and business activities.</p>
+    </div>
+
+    <button class="refresh-btn"
+            (click)="loadReports()"
+            [disabled]="loading">
+      <span>↻</span>
+      {{ loading ? 'Loading...' : 'Refresh Reports' }}
+    </button>
+  </div>
+
+  <div class="updated-text">
+    Last updated: {{ lastUpdated | date:'dd MMM yyyy, hh:mm a' }}
+  </div>
+
+  <!-- ERROR MESSAGE -->
+  <div class="warning-message" *ngIf="hasError">
+    Some report data could not be loaded. Please check the relevant
+    module permissions and try refreshing.
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading-state" *ngIf="loading">
+    <div class="loader"></div>
+    <p>Preparing your reports...</p>
+  </div>
+
+  <ng-container *ngIf="!loading">
+
+    <!-- SUMMARY CARDS -->
+    <section class="summary-grid">
+
+      <div class="summary-card leads-card">
+        <div class="card-top">
+          <div class="summary-icon">♧</div>
+          <span class="card-label">LEADS</span>
+        </div>
+
+        <h2>{{ totalLeads }}</h2>
+        <p>Total registered leads</p>
+        <div class="card-footer">Lead Management</div>
+      </div>
+
+      <div class="summary-card customers-card">
+        <div class="card-top">
+          <div class="summary-icon">♙</div>
+          <span class="card-label">CUSTOMERS</span>
+        </div>
+
+        <h2>{{ totalCustomers }}</h2>
+        <p>Total customer contacts</p>
+        <div class="card-footer">Customer Management</div>
+      </div>
+
+      <div class="summary-card deals-card">
+        <div class="card-top">
+          <div class="summary-icon">▣</div>
+          <span class="card-label">TOTAL DEALS</span>
+        </div>
+
+        <h2>{{ totalDeals }}</h2>
+        <p>{{ wonDeals }} successfully won</p>
+        <div class="card-footer">Sales Management</div>
+      </div>
+
+      <div class="summary-card revenue-card">
+        <div class="card-top">
+          <div class="summary-icon">₹</div>
+          <span class="card-label">REVENUE</span>
+        </div>
+
+        <h2>{{ getCurrency(totalRevenue) }}</h2>
+        <p>Revenue from won deals</p>
+        <div class="card-footer">Sales Performance</div>
+      </div>
+
+    </section>
+
+    <!-- CHARTS -->
+    <section class="analytics-grid">
+
+      <!-- SALES CHART -->
+      <div class="report-card sales-chart-card">
+
+        <div class="card-heading">
+          <div>
+            <h2>Sales Performance</h2>
+            <p>Revenue generated from won deals over the last six months.</p>
+          </div>
+
+          <span class="chart-tag">6 MONTHS</span>
+        </div>
+
+        <div class="chart-total">
+          {{ getCurrency(totalRevenue) }}
+          <span>Total won-deal revenue</span>
+        </div>
+
+        <div class="bar-chart">
+          <div class="chart-bars">
+
+            <div class="bar-column"
+                 *ngFor="let item of monthlySales">
+
+              <div class="bar-value">
+                {{ item.revenue > 0 ? getCurrency(item.revenue) : '—' }}
+              </div>
+
+              <div class="bar-track">
+                <div class="bar-fill"
+                     [style.height.%]="item.height">
+                </div>
+              </div>
+
+              <span class="bar-month">{{ item.month }}</span>
+
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- LEAD STATUS -->
+      <div class="report-card lead-status-card">
+
+        <div class="card-heading">
+          <div>
+            <h2>Lead Overview</h2>
+            <p>Distribution of leads by their current status.</p>
+          </div>
+        </div>
+
+        <div class="lead-total">
+          <strong>{{ totalLeads }}</strong>
+          <span>Total Leads</span>
+        </div>
+
+        <div class="status-list">
+
+          <div class="status-item"
+               *ngFor="let status of leadStatuses">
+
+            <div class="status-info">
+              <span>{{ status.name }}</span>
+              <strong>{{ status.count }}</strong>
+            </div>
+
+            <div class="progress-track">
+              <div class="progress-fill"
+                   [style.width.%]="status.percentage">
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- SUPPORT REPORT -->
+    <section class="support-section">
+
+      <div class="section-heading">
+        <div>
+          <h2>Support Overview</h2>
+          <p>Current status of customer support tickets.</p>
+        </div>
+      </div>
+
+      <div class="support-grid">
+
+        <div class="support-card">
+          <div class="support-icon open-icon">◷</div>
+          <div>
+            <span>Open Tickets</span>
+            <h3>{{ openTickets }}</h3>
+          </div>
+        </div>
+
+        <div class="support-card">
+          <div class="support-icon resolved-icon">✓</div>
+          <div>
+            <span>Resolved Tickets</span>
+            <h3>{{ resolvedTickets }}</h3>
+          </div>
+        </div>
+
+        <div class="support-card">
+          <div class="support-icon total-icon">▤</div>
+          <div>
+            <span>Total Tickets</span>
+            <h3>{{ tickets.length }}</h3>
+          </div>
+        </div>
+
+        <div class="support-card resolution-card">
+          <div class="resolution-info">
+            <span>Resolution Rate</span>
+            <h3>{{ getTicketPercentage() }}%</h3>
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-fill resolution-fill"
+                 [style.width.%]="getTicketPercentage()">
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- REPORT SUMMARY -->
+    <section class="report-card summary-section">
+
+      <div class="card-heading">
+        <div>
+          <h2>Business Summary</h2>
+          <p>Overall performance of your CRM system.</p>
+        </div>
+      </div>
+
+      <div class="summary-table-wrapper">
+
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th>Module</th>
+              <th>Total Records</th>
+              <th>Performance</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr>
+              <td>Leads</td>
+              <td>{{ totalLeads }}</td>
+              <td><span class="table-badge blue">Lead Management</span></td>
+            </tr>
+
+            <tr>
+              <td>Customers</td>
+              <td>{{ totalCustomers }}</td>
+              <td><span class="table-badge purple">Customer Records</span></td>
+            </tr>
+
+            <tr>
+              <td>Deals</td>
+              <td>{{ totalDeals }}</td>
+              <td><span class="table-badge green">{{ wonDeals }} Won</span></td>
+            </tr>
+
+            <tr>
+              <td>Support Tickets</td>
+              <td>{{ tickets.length }}</td>
+              <td>
+                <span class="table-badge orange">
+                  {{ resolvedTickets }} Resolved
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+      </div>
+
+    </section>
+
+    <!-- FOOTER -->
+    <div class="reports-footer">
+      <span>CRM Portal · Admin Reports</span>
+      <span>Reports are calculated from available CRM records.</span>
+    </div>
+
+  </ng-container>
+
+</div>
